@@ -13,7 +13,7 @@
     "docs:test": "bun test scripts/docs.test.ts"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "typescript": "^7.1.2",
     "vitepress": "2.0.0-alpha.21"
   }
