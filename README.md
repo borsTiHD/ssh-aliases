@@ -2,7 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/borsTiHD/ssh-aliases)](https://github.com/borsTiHD/ssh-aliases/releases)
 
-> **Einfache Installation für die normale Nutzung:** [ssha herunterladen und installieren](https://borsthd.github.io/ssh-aliases/)
+> **Einfache Installation für die normale Nutzung:** [ssha herunterladen und installieren](https://borstihd.github.io/ssh-aliases/)
 
 `ssha` ist ein eigenständiges Go-CLI, das lokale Alias-Dateien pro Verbindung
 in eine interaktive Remote-Bash lädt. OpenSSH übernimmt Verbindung,

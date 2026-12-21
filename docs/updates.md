@@ -68,7 +68,7 @@ keinen Token. Für lokale versionierte Builds oder einen geänderten
 Pages-Endpunkt kann die URL zur Laufzeit gesetzt werden:
 
 ```sh
-export SSHA_UPDATE_URL="https://borsthd.github.io/ssh-aliases/version.json"
+export SSHA_UPDATE_URL="https://borstihd.github.io/ssh-aliases/version.json"
 ```
 
 Es sind ausschließlich HTTPS-Adressen ohne eingebettete Zugangsdaten erlaubt.

@@ -224,7 +224,7 @@ Release bereits existiert. Ein Lauf eines älteren Tags ist kein Ersatz.
    Release-Tags wird abgewiesen.
 4. **Settings > Secrets and variables > Actions > Variables:** die
    Repository-Variable
-   `SSHA_UPDATE_URL=https://borsthd.github.io/ssh-aliases/version.json`
+   `SSHA_UPDATE_URL=https://borstihd.github.io/ssh-aliases/version.json`
    anlegen. Die Variable ist öffentlich und kein Geheimnis. Release-Builds
    brechen bei fehlender oder leerer Variable ausdrücklich ab; der Job
    `build` gibt den effektiven Wert als `SSHA_UPDATE_URL=...` vor dem Build
@@ -258,11 +258,11 @@ Release bereits existiert. Ein Lauf eines älteren Tags ist kein Ersatz.
    (kein Aktualisieren und Löschen, Erstellen nur durch Maintainer).
 9. Unter **Actions > Release > Run workflow** den Workflow auf `main`
    starten. Der Job `bootstrap` veröffentlicht eine Startseite ohne
-   Downloads. Anschließend `https://borsthd.github.io/ssh-aliases/` ohne
+   Downloads. Anschließend `https://borstihd.github.io/ssh-aliases/` ohne
    Anmeldung aufrufen.
 10. Einen stabilen Tag wie unten beschrieben veröffentlichen. Danach die
     Manifest-URL prüfen, zum Beispiel mit
-    `curl --fail --location https://borsthd.github.io/ssh-aliases/version.json`.
+    `curl --fail --location https://borstihd.github.io/ssh-aliases/version.json`.
     Die Antwort muss JSON mit `version` und `release_url` sein.
 
 Der Bootstrap läuft nur bei manuellem Start auf `main`. Auch er ermittelt
@@ -327,7 +327,7 @@ So lässt sich ein veröffentlichtes Release unabhängig prüfen:
 git clone https://github.com/borsTiHD/ssh-aliases.git ssha-rebuild && cd ssha-rebuild
 git checkout vX.Y.Z
 go version    # muss der Go-Version des Release-Builds entsprechen (.tool-versions)
-SSHA_UPDATE_URL='https://borsthd.github.io/ssh-aliases/version.json' bash scripts/release.sh vX.Y.Z
+SSHA_UPDATE_URL='https://borstihd.github.io/ssh-aliases/version.json' bash scripts/release.sh vX.Y.Z
 curl -fLO https://github.com/borsTiHD/ssh-aliases/releases/download/vX.Y.Z/ssha_vX.Y.Z_SHA256SUMS
 diff dist/ssha_vX.Y.Z_SHA256SUMS ssha_vX.Y.Z_SHA256SUMS
 ```

@@ -32,7 +32,7 @@ möglich. Es wird hier kein bereits veröffentlichter Release vorausgesetzt.
 ## Installation eines Releases
 
 Ein passendes Linux-Release-Archiv (amd64 oder arm64) samt Versions-Prüfsummendatei
-von der öffentlichen [Download-Seite](https://borsthd.github.io/ssh-aliases/)
+von der öffentlichen [Download-Seite](https://borstihd.github.io/ssh-aliases/)
 herunterladen. Dort stehen das neueste stabile Release und eine kopierbare
 Installationsanleitung mit Architektur-Auswahl bereit. Die Dateien sind
 zusätzlich als Assets des [GitHub-Release](https://github.com/borsTiHD/ssh-aliases/releases) verfügbar.

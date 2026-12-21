@@ -5,7 +5,7 @@
 Sicherheitskorrekturen erscheinen ausschließlich im jeweils neuesten stabilen
 Release. Ältere Versionen und Prereleases erhalten keine Korrekturen.
 Aktualisiere bei einer Meldung zuerst auf die
-[neueste Version](https://borsthd.github.io/ssh-aliases/).
+[neueste Version](https://borstihd.github.io/ssh-aliases/).
 
 ## Schwachstelle melden
 
