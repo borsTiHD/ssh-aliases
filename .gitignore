@@ -1,0 +1,10 @@
+/dist/
+/ssha
+/coverage.out
+/public/
+/tmp/
+/node_modules/
+/build/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
+/.vscode/
