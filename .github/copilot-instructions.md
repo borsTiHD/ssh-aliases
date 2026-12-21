@@ -50,9 +50,10 @@ See [README.md](../README.md) for the overview. Detailed CLI behavior and
 alias-file order are in [docs/usage.md](../docs/usage.md), runtime requirements
 and installation in [docs/installation.md](../docs/installation.md), and
 release/Pages setup in [docs/development-releases.md](../docs/development-releases.md).
-Open review findings and implementation plans with their status are tracked in
-[docs/plans/](../docs/plans/); check them before related changes and
-update an item's status when it is implemented.
+Ideas for possible extensions are in [docs/ideas/](../docs/ideas/). Local,
+unversioned implementation plans may exist in `docs/plans/`; if present,
+check them before related changes and update an item's status when it is
+implemented.
 
 ## Codebase conventions
 
