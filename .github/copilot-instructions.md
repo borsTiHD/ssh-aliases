@@ -1,0 +1,93 @@
+# Repository Guidelines
+
+## Build, test, and lint
+
+Use Go 1.27.2 or newer. The CI checks and corresponding local commands are:
+
+```sh
+test -z "$(gofmt -l cmd internal)"
+go vet ./...
+go test -race ./...
+go build ./cmd/ssha
+install_dir="$(mktemp -d)"
+GOBIN="$install_dir" go install ./cmd/ssha
+"$install_dir/ssha" --version
+```
+
+Run one package's tests with `go test ./internal/ssha`, or target one test with
+`go test ./internal/ssha -run '^TestResolveTarget$'`. For other packages, use
+`./internal/update`, `./cmd/ssha`, or `./cmd/ssha-pages` in the same command.
+Tests use temporary files, fake SSH executables, local HTTP test servers,
+and isolated shells; they do not require a real SSH host. Zsh-specific checks
+are skipped when Zsh is unavailable (CI installs it).
+
+## Architecture
+
+- `cmd/ssha` is the executable entry point. It wires signals, standard I/O,
+  build version, and optional update-check configuration into `internal/ssha`.
+- `internal/ssha` implements the CLI, alias-source selection/listing, and
+  connection lifecycle. Connections assemble only remote-relevant alias
+  files in memory, upload them over stdin of the preparation `ssh` call into
+  a private per-session remote file (size-checked), then start an interactive
+  remote Bash in a second `ssh` call. No local session file is written; remote
+  cleanup and signal/exit-status handling are part of this lifecycle.
+- `internal/update` owns version parsing, update checks with their private
+  result cache (`~/.cache/ssha/update-check.json` or under `XDG_CACHE_HOME`),
+  and GitHub release
+  discovery/download with checksum validation. `cmd/ssha-pages` uses it to
+  publish the download page, manifest, and verified release files; the page
+  template is embedded from `cmd/ssha-pages/index.html`.
+- `.github/workflows/ci.yml` runs format, vet, race-test, build, and
+  installed-binary smoke checks plus the documentation script tests on
+  pushes to `main` and pull requests. `.github/workflows/release.yml` reuses
+  it for `v*` tags, creates the GitHub release with its assets, and builds
+  and deploys GitHub Pages for stable tags; a manual run on `main` publishes
+  the Pages bootstrap. `scripts/release.sh` builds static amd64/arm64
+  archives and their SHA-256 sums. `cmd/ssha-pages/ci_test.go` enforces
+  SHA-pinned actions, per-job permissions, and no `${{ }}` in `run` blocks.
+
+See [README.md](../README.md) for the overview. Detailed CLI behavior and
+alias-file order are in [docs/usage.md](../docs/usage.md), runtime requirements
+and installation in [docs/installation.md](../docs/installation.md), and
+release/Pages setup in [docs/development-releases.md](../docs/development-releases.md).
+Open review findings and implementation plans with their status are tracked in
+[docs/plans/](../docs/plans/); check them before related changes and
+update an item's status when it is implemented.
+
+## Codebase conventions
+
+- Follow Go naming conventions: exported identifiers use PascalCase and
+  unexported identifiers use mixedCaps, including constants (for example
+  `checkTimeout`, never `CHECK_TIMEOUT`). This Go rule takes precedence over
+  any general instruction that asks for ALL_CAPS constants. Wrap and return
+  errors from package code; report them once at the CLI boundary.
+- Keep CLI behavior in `ssha.App`; its input/output, home directory, version,
+  and update checker are injectable so tests can exercise behavior without
+  changing the real environment.
+- Alias inputs are trusted shell source, but listing and assembling them must
+  not execute them. `ssha list` intentionally recognizes only simple
+  single-line alias assignments; it is not a shell parser.
+- Alias sources live in `$XDG_CONFIG_HOME/ssha/` (an empty or relative value
+  means `~/.config/ssha/`, without mixing both). `App.configHome`, the
+  `ssha init` hook and both completion scripts implement this rule
+  separately; keep them in sync. There is no fallback to legacy paths.
+- The entered SSH target is validated before it is used. Its host portion,
+  not a resolved hostname or username, selects the host-specific alias file.
+  SSH connection options belong in `~/.ssh/config`; the CLI does not forward
+  arbitrary options.
+- Remote session files and the remote cache have ownership, mode, symlink,
+  and cleanup checks. The uploaded session file deletes itself in its first
+  line, relying on Bash reading a `--rcfile` completely first, so sessions
+  need no lock; stale cleanup is purely age-based. Alias source files, by contrast, may be symlinks to
+  regular files (dotfile setups); connection, listing, and `doctor` must treat
+  them consistently. Preserve remote trap cleanup and the original process
+  status when changing connection behavior.
+- Keep update and release traffic HTTPS-only. `GITHUB_TOKEN` is passed
+  explicitly via `env`, is only for GitHub API requests, and must never be
+  sent with release asset downloads or forwarded through redirects. Release
+  assets are checked against their SHA-256 file before `gh release create`,
+  and the Pages job publishes them only after downloading and validating
+  them again.
+- Prefer the existing test seams: `t.TempDir`, fake executables on `PATH`,
+  `httptest` servers, and shell execution in temporary homes. Add regression
+  tests alongside the package behavior being changed.

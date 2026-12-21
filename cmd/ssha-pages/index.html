@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deine Shell-Aliase auf jedem Server. ssha fuer Linux herunterladen und lokal einrichten.">
+  <meta name="color-scheme" content="light dark">
+  <title>ssha &mdash; Deine Aliase. Auf jedem Server.</title>
+  <script>
+    const THEME_STORAGE_KEY = "ssha-theme";
+    (() => {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        } else if (saved !== null) {
+          console.warn("ssha: invalid saved theme preference", saved);
+        }
+      } catch (error) {
+        console.warn("ssha: reading theme preference failed", error);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#172b32, #e4eee8); --muted: light-dark(#53686e, #a3b7af);
+      --paper: light-dark(#f6f7f2, #101b1c); --white: light-dark(#fff, #17272a);
+      --line: light-dark(#dce3dc, #304440); --green: light-dark(#126349, #8cd9ad);
+      --green-dark: light-dark(#0a4834, #b8edca); --pale: light-dark(#e6efe5, #183a2a);
+      --button-ink: light-dark(#fff, #10271b); --code-background: #172b32;
+      --soft-code: light-dark(#e9eee5, #203832); --accent-line: light-dark(#cbdcc8, #355e48);
+      --principle-line: light-dark(#a9c5b0, #436a56); --focus: light-dark(#bf641e, #f4bd72);
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.6; }
+    a { color: var(--green); text-underline-offset: 4px; }
+    a:hover { color: var(--green-dark); }
+    button, select { font: inherit; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .wrap { width: min(1100px, calc(100% - 64px)); margin-inline: auto; }
+    .skip { position: absolute; left: 16px; top: -80px; padding: 10px 18px; background: var(--white); z-index: 2; }
+    .skip:focus { top: 12px; }
+    header { border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font: 700 26px var(--mono); letter-spacing: -1.5px; }
+    .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; background: var(--green); color: var(--button-ink); border-radius: 10px; font-size: 19px; letter-spacing: -2px; }
+    .header-actions { display: flex; align-items: center; gap: 28px; }
+    .theme-control { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .theme-control select { margin: 0; min-height: 44px; padding: 7px 10px; color: var(--ink); background: var(--white); border-color: var(--line); }
+    .theme-feedback { margin: 0; padding-bottom: 14px; color: var(--muted); font-size: 12px; }
+    nav { display: flex; gap: 28px; font-size: 14px; font-weight: 600; }
+    nav a { color: var(--muted); text-decoration: none; }
+    .hero { padding: 88px 0 70px; display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: 70px; }
+    .eyebrow { margin: 0 0 20px; color: var(--green); font: 600 12px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; }
+    h1 { margin: 0 0 25px; font-size: clamp(42px, 5.6vw, 68px); line-height: 1.07; letter-spacing: -3px; font-weight: 750; }
+    h1 span { color: var(--green); }
+    .intro { max-width: 470px; color: var(--muted); font-size: 17px; margin: 0 0 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 12px 21px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: var(--button-ink); text-decoration: none; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .button:hover { background: var(--green-dark); color: var(--button-ink); border-color: var(--green-dark); }
+    .arrow { font-size: 20px; line-height: 1; }
+    .hero-note { margin: 16px 0 0; font: 12px var(--mono); color: var(--muted); }
+    .terminal { background: #172b32; color: #eef4e8; border: 1px solid #2e454b; border-radius: 12px; box-shadow: 0 18px 45px #172b3214; overflow: hidden; min-width: 0; }
+    .terminal-bar { display: flex; align-items: center; gap: 6px; padding: 15px 20px; border-bottom: 1px solid #ffffff14; }
+    .dot { width: 7px; height: 7px; border-radius: 100%; background: #698078; }
+    .terminal-label { margin-left: auto; color: #a9bcb4; font: 11px var(--mono); }
+    .terminal-body { padding: 28px 25px 32px; font: 13px/2 var(--mono); overflow-x: auto; }
+    .terminal-line { white-space: nowrap; }
+    .comment { color: #a9bcb4; }
+    .prompt { color: #a6dc9f; user-select: none; }
+    .terminal-gap { margin-top: 20px; }
+    .terminal-footer { padding: 13px 20px; background: #ffffff06; color: #c3d2ca; font: 11px var(--mono); }
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; padding-bottom: 64px; border-bottom: 1px solid var(--line); }
+    .principle { padding-left: 18px; border-left: 2px solid var(--principle-line); }
+    .principle strong { font-size: 14px; display: block; margin-bottom: 5px; }
+    .principle p { margin: 0; font-size: 13px; color: var(--muted); }
+    section { scroll-margin-top: 28px; }
+    .section { padding-top: 60px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
+    h2 { margin: 0; font-size: 28px; letter-spacing: -1px; line-height: 1.3; }
+    .section-subtitle { color: var(--muted); font-size: 14px; margin: 9px 0 0; }
+    .version { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--accent-line); border-radius: 99px; background: var(--pale); color: var(--green-dark); font: 12px var(--mono); white-space: nowrap; }
+    .version-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .download-card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
+    .platform { color: var(--green); font: 11px var(--mono); text-transform: uppercase; letter-spacing: 1.5px; }
+    h3 { font-size: 23px; letter-spacing: -.5px; margin: 11px 0 2px; }
+    .download-card p { font-size: 14px; color: var(--muted); margin: 0 0 24px; }
+    .download-card .button { margin-top: auto; width: 100%; justify-content: space-between; }
+    .download-card .filename { display: block; margin-top: 13px; width: 100%; overflow-wrap: anywhere; color: var(--muted); font: 10px/1.6 var(--mono); }
+    .download-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; color: var(--muted); font-size: 12px; }
+    .download-meta a { font-weight: 600; }
+    .metadata-links { display: flex; flex-wrap: wrap; gap: 20px; }
+    .install-layout { display: grid; grid-template-columns: .7fr 1.3fr; gap: 45px; margin-top: 25px; }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li { position: relative; padding-left: 38px; padding-bottom: 24px; counter-increment: step; }
+    .steps li::before { content: "0" counter(step); position: absolute; left: 0; top: 1px; color: var(--green); font: 12px/1.6 var(--mono); }
+    .steps strong { font-size: 14px; }
+    .steps p { font-size: 13px; color: var(--muted); margin: 5px 0 0; }
+    code { font-family: var(--mono); font-size: .9em; }
+    .code-panel { background: var(--code-background); color: #eef4e8; border-radius: 12px; overflow: hidden; min-width: 0; align-self: start; }
+    .install-layout + .code-panel { margin-top: 28px; }
+    .code-toolbar { padding: 12px 18px; display: flex; justify-content: space-between; gap: 16px; align-items: center; border-bottom: 1px solid #ffffff1a; }
+    .arch-label { font: 11px var(--mono); color: #c3d2ca; }
+    select { color: white; background: #2d454b; border: 1px solid #5d777b; border-radius: 5px; min-height: 36px; margin-left: 8px; padding: 5px 8px; font-size: 12px; }
+    .copy { border: 1px solid #5d777b; background: transparent; color: white; padding: 7px 12px; min-height: 36px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+    .copy:hover { background: #ffffff12; }
+    pre { margin: 0; padding: 23px; overflow-x: auto; font: 12px/1.9 var(--mono); tab-size: 2; }
+    pre code { font-size: inherit; }
+    .copy-status { min-height: 35px; padding: 0 23px 12px; margin: 0; color: #c3d2ca; font-size: 11px; }
+    .setup { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .setup-card { padding: 23px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+    .setup-card h3 { font-size: 15px; margin: 0 0 8px; letter-spacing: 0; }
+    .setup-card p { font-size: 13px; margin: 0 0 12px; color: var(--muted); }
+    .setup-card pre { background: var(--soft-code); border-radius: 6px; padding: 13px; font-size: 11px; }
+    .privacy-note { margin: 24px 0 0; font-size: 12px; color: var(--muted); }
+    .empty { background: var(--white); border: 1px solid var(--line); padding: 30px; border-radius: 12px; }
+    .empty p { color: var(--muted); margin: 10px 0 0; max-width: 620px; font-size: 14px; }
+    footer { margin-top: 64px; padding: 25px 0 32px; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font: 11px/1.8 var(--mono); }
+    footer strong { color: var(--ink); }
+    @media (max-width: 800px) {
+      .hero { gap: 30px; padding: 58px 0 45px; }
+      h1 { font-size: 48px; letter-spacing: -2px; }
+      .terminal-body { font-size: 11px; padding: 22px 18px; }
+      .principles { gap: 20px; }
+      .install-layout { grid-template-columns: 1fr; gap: 12px; }
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 36px); }
+      .header-inner { min-height: 73px; flex-wrap: wrap; gap: 14px; padding-block: 14px; }
+      .header-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+      .brand { font-size: 23px; }
+      nav { gap: 18px; font-size: 12px; }
+      .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 44px; }
+      h1 { font-size: 49px; }
+      .intro { font-size: 16px; }
+      .terminal-body { font-size: 12px; }
+      .principles { grid-template-columns: 1fr; gap: 20px; padding-bottom: 38px; }
+      .section { padding-top: 38px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .downloads, .setup { grid-template-columns: 1fr; }
+      .download-card { padding: 23px; }
+      .steps { display: block; }
+      .code-toolbar { flex-wrap: wrap; padding-inline: 14px; gap: 8px; }
+      pre { padding: 18px 14px; font-size: 11px; }
+      .copy-status { padding-inline: 14px; }
+      footer { margin-top: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt</a>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="ssha Startseite"><span class="brand-mark" aria-hidden="true">&gt;_</span>ssha</a>
+      <div class="header-actions">
+        <nav aria-label="Hauptnavigation">
+          <a href="#downloads">Downloads</a>
+          {{if .Version}}<a href="#installation">Installation</a>{{end}}
+          {{if .Version}}<a href="docs/">Dokumentation (EN)</a>{{end}}
+        </nav>
+        <label class="theme-control" for="theme-select">Design
+          <select id="theme-select" disabled>
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="wrap theme-feedback" id="theme-status" role="status" aria-live="polite" hidden></p>
+  </header>
+  <main class="wrap" id="main">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Kleines Tool. Vertraute Shell.</p>
+        <h1>Deine Aliase.<br><span>Auf jedem Server.</span></h1>
+        <p class="intro">Nimm deine Shell-Aliase einfach mit. <code>ssha</code> l&auml;dt lokale Alias-Dateien in deine Remote-Bash &mdash; OpenSSH k&uuml;mmert sich um die Verbindung.</p>
+        <a class="button" href="#downloads">{{if .Version}}F&uuml;r Linux herunterladen{{else}}Zum Release-Status{{end}}<span class="arrow" aria-hidden="true">&darr;</span></a>
+        <p class="hero-note">Linux &amp; WSL &nbsp;/&nbsp; amd64 &amp; arm64</p>
+      </div>
+      <div class="terminal" aria-label="Beispiel: lokale Aliase in einer SSH-Verbindung verwenden">
+        <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-label">local &rarr; remote</span></div>
+        <div class="terminal-body">
+          <div class="terminal-line comment"># Einmal lokal definieren</div>
+          <div class="terminal-line"><span class="prompt">$ </span>cat ~/.config/ssha/shared</div>
+          <div class="terminal-line">alias ll='ls -la'</div>
+          <div class="terminal-line terminal-gap comment"># Auf dem Server weiterarbeiten</div>
+          <div class="terminal-line"><span class="prompt">$ </span>ssha deploy@server</div>
+          <div class="terminal-line"><span class="prompt">server $ </span>ll<span aria-hidden="true"> &#9612;</span></div>
+        </div>
+        <div class="terminal-footer">Deine SSH-Konfiguration. Deine Aliase.</div>
+      </div>
+    </div>
+    <div class="principles">
+      <div class="principle"><strong>SSH bleibt SSH.</strong><p>Agent, Schl&uuml;ssel und Host-Konfiguration bleiben bei OpenSSH.</p></div>
+      <div class="principle"><strong>Kein Remote-Install.</strong><p>Kein Binary und kein dauerhafter Lade-Hook auf dem Zielserver.</p></div>
+      <div class="principle"><strong>Du beh&auml;ltst die Kontrolle.</strong><p>Manuelle Installation. Update-Hinweise statt automatischer Updates.</p></div>
+    </div>
+    <section class="section" id="downloads" aria-labelledby="downloads-title">
+      <div class="section-heading">
+        <div><h2 id="downloads-title">Bereit f&uuml;r deine n&auml;chste Session.</h2><p class="section-subtitle">Das neueste stabile Release. Direkt von dieser Seite.</p></div>
+        {{if .Version}}<span class="version"><span class="version-dot" aria-hidden="true"></span>{{.Version}} &middot; stabil</span>{{end}}
+      </div>
+      {{if .Version}}
+      <div class="downloads">
+        <article class="download-card">
+          <span class="platform">Linux / x86-64</span><h3>amd64</h3><p>F&uuml;r die meisten Intel- und AMD-Rechner, Server und WSL-Systeme.</p>
+          <a class="button" href="downloads/{{.Files.AMD64}}" download>Linux amd64 herunterladen<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="filename">{{.Files.AMD64}}</span>
+        </article>
+        <article class="download-card">
+          <span class="platform">Linux / AArch64</span><h3>arm64</h3><p>F&uuml;r 64-Bit-ARM-Systeme, etwa ARM-Server und passende Single-Board-Rechner.</p>
+          <a class="button" href="downloads/{{.Files.ARM64}}" download>Linux arm64 herunterladen<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="filename">{{.Files.ARM64}}</span>
+        </article>
+      </div>
+      <div class="download-meta">
+        <div class="metadata-links"><a href="downloads/{{.Files.Checksums}}" download>SHA-256-Pr&uuml;fsummen herunterladen</a><a href="{{.ReleaseURL}}">Release auf GitHub &nearr;</a></div>
+        <span>Statische Binaries &middot; .tar.gz &middot; kein Go erforderlich</span>
+      </div>
+      <p class="privacy-note">Die Downloads hier sind &ouml;ffentlich. macOS und natives Windows werden nicht unterst&uuml;tzt.</p>
+      {{else}}
+      <div class="empty"><strong>Noch kein stabiles Release ver&ouml;ffentlicht.</strong><p>Die Seite ist eingerichtet. Sobald das erste stabile Release erfolgreich ver&ouml;ffentlicht wurde, findest du hier die gepr&uuml;ften Linux-Downloads und die passende Installationsanleitung.</p></div>
+      {{end}}
+    </section>
+    {{if .Version}}
+    <section class="section" id="installation" aria-labelledby="installation-title">
+      <h2 id="installation-title">Lokal einrichten. Dann verbinden.</h2>
+      <p class="section-subtitle">Kein <code>sudo</code>. Nur ein Binary in deinem Benutzerverzeichnis. W&auml;hle zwischen sichtbaren Einzelschritten und dem optionalen Installationsskript.</p>
+      <div class="install-layout">
+        <ol class="steps">
+          <li><strong>Architektur ausw&auml;hlen</strong><p>Mit <code>uname -m</code> pr&uuml;fst du dein System: <code>x86_64</code> ist amd64, <code>aarch64</code> ist arm64. W&auml;hle die passende Anleitung im Codefeld.</p></li>
+          <li><strong>Herunterladen &amp; installieren</strong><p>Die Befehle laden mit <code>curl</code> das Archiv und die Pr&uuml;fsummen von dieser Seite. In einem eigenen Download-Verzeichnis ausf&uuml;hren. Nur nach erfolgreichem Download und Pr&uuml;fsummencheck wird installiert.</p></li>
+          <li><strong>PATH setzen &amp; loslegen</strong><p>Erg&auml;nze deinen Suchpfad wie unten gezeigt. Lege deine Aliase in <code>~/.config/ssha/shared</code> ab und starte mit <code>ssha dein-server</code>.</p></li>
+        </ol>
+        <div class="code-panel">
+          <div class="code-toolbar">
+            <label class="arch-label" for="arch-select">Installation<select id="arch-select" disabled><option value="amd64">Linux amd64</option><option value="arm64">Linux arm64</option></select></label>
+            <button class="copy" id="copy-install" type="button" hidden>Befehle kopieren</button>
+          </div>
+          <pre><code id="install-code">{{.Installation}}</code></pre>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite">In einem Download-Verzeichnis ausf&uuml;hren; curl muss installiert sein.</p>
+          <noscript><p class="copy-status">F&uuml;r arm64 im Code <code>ARCH=arm64</code> setzen.</p></noscript>
+        </div>
+      </div>
+      <div class="code-panel">
+        <div class="code-toolbar">
+          <h3>Optional: Installation per Einzeiler</h3>
+          <button class="copy" id="copy-quick-install" type="button" hidden>Einzeiler kopieren</button>
+        </div>
+        <p class="copy-status">Leitet das Skript direkt mit <code>curl | sh</code> zur lokalen Ausf&uuml;hrung weiter, ohne eine Skriptdatei zu speichern. Ben&ouml;tigt Bash und curl; <a href="install.sh">install.sh vorher pr&uuml;fen</a>. Nur verwenden, wenn du dieser Seite vertraust: Das Skript ist ausf&uuml;hrbarer Code. Die SHA-256-Pr&uuml;fung kontrolliert das Archiv, nicht die Vertrauensw&uuml;rdigkeit des Skripts. Die ausf&uuml;hrlichen Befehle oben bleiben als Alternative verf&uuml;gbar.</p>
+        <pre><code id="quick-install-code">{{.QuickInstallation}}</code></pre>
+        <p class="copy-status" id="quick-copy-status" role="status" aria-live="polite">Erkennt Linux amd64/arm64 automatisch, pr&uuml;ft die Archiv-Pr&uuml;fsumme und installiert nach ~/.local/bin. Tempor&auml;re Downloads werden entfernt; Shell-Konfigurationen bleiben unver&auml;ndert.</p>
+      </div>
+      <div class="setup">
+        <article class="setup-card">
+          <h3>1. Binary im PATH verf&uuml;gbar machen</h3>
+          <p>In der aktuellen Shell ausf&uuml;hren. F&uuml;r neue Shells die erste Zeile einmalig in <code>~/.bashrc</code> oder <code>~/.zshrc</code> erg&auml;nzen, vor dem optionalen <code>eval</code>-Aufruf. Steht dieser in einer separaten Datei wie <code>~/.zsh_config</code>, muss die PATH-Erweiterung vor dem <code>source</code> dieser Datei stehen.</p>
+          <pre><code>export PATH="$HOME/.local/bin:$PATH"
+ssha --version
+ssha dein-server</code></pre>
+        </article>
+        <article class="setup-card">
+          <h3>2. Optional: Aliase auch lokal laden</h3>
+          <p>Nur bei Bedarf in die passende Shell-Konfiguration aufnehmen. F&uuml;r SSH-Verbindungen ist dieser Hook nicht erforderlich.</p>
+          <pre><code># ~/.zshrc
+eval "$(ssha init zsh)"
+
+# Alternativ in ~/.bashrc
+eval "$(ssha init bash)"</code></pre>
+        </article>
+      </div>
+      <p class="privacy-note">Alias-Dateien sind ausf&uuml;hrbarer Shell-Code: verwende nur vertrauensw&uuml;rdige Inhalte. Updates installierst du mit demselben Ablauf; pers&ouml;nliche Alias- und SSH-Dateien bleiben bestehen.</p>
+    </section>
+    {{end}}
+  </main>
+  <footer>
+    <div class="wrap footer-inner"><span><strong>ssha</strong> &nbsp; Weniger Tippen. &Uuml;berall zu Hause.</span>{{if .Version}}<a href="version.json">Versionsinformationen &middot; JSON</a>{{else}}<span>GitHub Pages &middot; wartet auf das erste stabile Release</span>{{end}}</div>
+  </footer>
+  <script>
+    (() => {
+      const theme = document.getElementById("theme-select");
+      const feedback = document.getElementById("theme-status");
+      const root = document.documentElement;
+      theme.value = root.dataset.theme || "system";
+      theme.disabled = false;
+      theme.addEventListener("change", () => {
+        if (theme.value === "system") {
+          delete root.dataset.theme;
+        } else {
+          root.dataset.theme = theme.value;
+        }
+        try {
+          if (theme.value === "system") {
+            localStorage.removeItem(THEME_STORAGE_KEY);
+          } else {
+            localStorage.setItem(THEME_STORAGE_KEY, theme.value);
+          }
+          feedback.hidden = true;
+          feedback.textContent = "";
+        } catch (error) {
+          console.warn("ssha: saving theme preference failed", error);
+          feedback.textContent = "Die Design-Auswahl gilt fuer diese Seite, konnte aber nicht gespeichert werden.";
+          feedback.hidden = false;
+        }
+      });
+    })();
+  </script>
+  {{if .Version}}
+  <script>
+    (() => {
+      const architecture = document.getElementById("arch-select");
+      const code = document.getElementById("install-code");
+      const copy = document.getElementById("copy-install");
+      const status = document.getElementById("copy-status");
+      const original = code.textContent;
+      architecture.disabled = false;
+      copy.hidden = false;
+      const selectArchitecture = () => {
+        code.textContent = original.replace("ARCH=amd64", "ARCH=" + architecture.value);
+        status.textContent = "Installation fuer Linux " + architecture.value + " ausgewaehlt.";
+      };
+      architecture.addEventListener("change", selectArchitecture);
+      selectArchitecture();
+      copy.addEventListener("click", async () => {
+        try {
+          if (!navigator.clipboard) {
+            throw new Error("Clipboard API unavailable");
+          }
+          await navigator.clipboard.writeText(code.textContent);
+          status.textContent = "Befehle kopiert. Im Download-Verzeichnis ausfuehren.";
+        } catch (error) {
+          console.error("ssha: copying installation commands failed", error);
+          status.textContent = "Kopieren nicht moeglich. Bitte die Befehle im Codefeld manuell markieren und kopieren.";
+        }
+      });
+      const quickCopy = document.getElementById("copy-quick-install");
+      const quickCode = document.getElementById("quick-install-code");
+      const quickStatus = document.getElementById("quick-copy-status");
+      quickCopy.hidden = false;
+      quickCopy.addEventListener("click", async () => {
+        try {
+          if (!navigator.clipboard) {
+            throw new Error("Clipboard API unavailable");
+          }
+          await navigator.clipboard.writeText(quickCode.textContent);
+          quickStatus.textContent = "Einzeiler kopiert. Fuehrt das heruntergeladene Skript lokal aus.";
+        } catch (error) {
+          console.error("ssha: copying installer command failed", error);
+          quickStatus.textContent = "Kopieren nicht moeglich. Bitte den Einzeiler manuell markieren und kopieren.";
+        }
+      });
+    })();
+  </script>
+  {{end}}
+</body>
+</html>
