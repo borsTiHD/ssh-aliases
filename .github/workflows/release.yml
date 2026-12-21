@@ -153,6 +153,7 @@ jobs:
     if: needs.build.outputs.stable == 'true'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -187,16 +188,38 @@ jobs:
             exit 1
           fi
           go run ./cmd/ssha-pages
+      # One artifact name per attempt: deploy-pages rejects several artifacts
+      # with the same name, which a re-run would otherwise create.
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: public
+      # deploy-pages looks the artifact up once; right after the upload the
+      # artifact list may not show it yet.
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
+        run: |
+          for _ in $(seq 1 30); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq .total_count)"
+            if [ "$count" = 1 ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Artifact $PAGES_ARTIFACT did not appear in this workflow run"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   bootstrap:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -221,8 +244,29 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SSHA_PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: go run ./cmd/ssha-pages --bootstrap
+      # One artifact name per attempt: deploy-pages rejects several artifacts
+      # with the same name, which a re-run would otherwise create.
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: public
+      # deploy-pages looks the artifact up once; right after the upload the
+      # artifact list may not show it yet.
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
+        run: |
+          for _ in $(seq 1 30); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq .total_count)"
+            if [ "$count" = 1 ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Artifact $PAGES_ARTIFACT did not appear in this workflow run"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

@@ -181,6 +181,14 @@ func TestDocumentationCIIsReleaseOnlyAndComposesOneSite(t *testing.T) {
 			t.Errorf("%s must share the non-cancelling pages concurrency group", name)
 		}
 	}
+	for _, name := range []string{"pages", "bootstrap"} {
+		job := jobs[name]
+		artifact := "github-pages-${{ github.run_attempt }}"
+		if !strings.Contains(job, "name: "+artifact) || !strings.Contains(job, "artifact_name: "+artifact) ||
+			!strings.Contains(job, "name: Wait for Pages artifact") || !strings.Contains(job, "actions: read") {
+			t.Errorf("%s must deploy a per-attempt artifact only after it is listed", name)
+		}
+	}
 	for name, job := range jobs {
 		if strings.Contains(job, "go run ./cmd/ssha-pages") && !strings.Contains(job, "GITHUB_TOKEN: ${{ github.token }}") {
 			t.Errorf("%s must pass GITHUB_TOKEN explicitly to ssha-pages", name)

@@ -160,7 +160,11 @@ kopiert die Doku nur nach `public/docs/`. Erst nach erfolgreicher Download-
 und Inhaltsprüfung wird dieses Verzeichnis nach `public/` umbenannt.
 Die höchste stabile Version wird unmittelbar vor Fertigstellung nochmals
 abgefragt. Erst dann laden `actions/upload-pages-artifact` und
-`actions/deploy-pages` die Seite im selben Job hoch. Fehler verhindern die
+`actions/deploy-pages` die Seite im selben Job hoch. Das Artefakt heißt
+`github-pages-<Versuch>`, damit ein wiederholter Lauf kein zweites Artefakt
+gleichen Namens erzeugt. Vor dem Deploy wartet ein Schritt, bis es in der
+Artefaktliste des Laufs erscheint; direkt nach dem Upload ist es dort
+mitunter noch nicht sichtbar. Fehler verhindern die
 Veröffentlichung; alte Artefakte, Beispieldaten, Caches und private Eingaben
 werden nicht veröffentlicht. `version.json` bleibt unverändert bei
 `version` und `release_url`.
