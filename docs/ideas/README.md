@@ -8,3 +8,4 @@ Optionen und Abnahmekriterien, sind aber keine Zusage zur Umsetzung.
 - [Signierte Releases](signed-releases.md)
 - [SSH-Diagnosen der Vorbereitung bündeln](ssh-preparation-diagnostics.md)
 - [Funktionen in der Alias-Übersicht anzeigen](function-listing.md)
+- [VitePress als Startseite](vitepress-homepage.md)
