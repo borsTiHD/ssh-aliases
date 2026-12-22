@@ -115,15 +115,16 @@ Do not pass arbitrary SSH options to `ssha`.
 
 ## Update an installation
 
-`ssha` only checks and announces updates; it does not install them.
-Run `ssha --check-updates`, then use this page's installation method again
-for the newer published release. The existing binary is replaced only after
-the download and checksum check succeed.
+Run `ssha --check-updates` to check and optionally install a newer release, or
+`ssha --update` to install it directly. Versions up to v0.8.0 do not have this
+function; repeat one of the installation methods on this page instead. Either
+way, the existing binary is replaced only after the download and checksum check
+succeed.
 
 If a new release is published between the two downloads of the manual method,
 the checksum check fails. Repeat the commands rather than skipping the check.
 
-See [updates](./updates.md) for caching, offline use and configuration.
+See [updates](./updates.md) for requirements, caching, offline use and configuration.
 
 ## Uninstall
 

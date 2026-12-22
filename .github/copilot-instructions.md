@@ -31,8 +31,11 @@ are skipped when Zsh is unavailable (CI installs it).
   a private per-session remote file (size-checked), then start an interactive
   remote Bash in a second `ssh` call. No local session file is written; remote
   cleanup and signal/exit-status handling are part of this lifecycle.
-- `internal/update` owns version parsing and update checks with their private
-  result cache (`~/.cache/ssha/update-check.json` or under `XDG_CACHE_HOME`).
+- `internal/update` owns version parsing, update checks with their private
+  result cache (`~/.cache/ssha/update-check.json` or under `XDG_CACHE_HOME`), and
+  the self-update: `Installer` verifies the checksum, starts the new binary once
+  and replaces the installed one atomically. It only runs on user request, never
+  uses elevated rights and keeps the old binary on every error.
 - GitHub Releases is the only source for downloads, `install.sh` and update
   checks (`version.json`). `scripts/ci-build-release.sh` builds all five assets;
   their unversioned names are permanent, because installed binaries and the

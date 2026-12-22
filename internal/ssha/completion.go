@@ -65,7 +65,7 @@ _ssha_complete() {
     if [[ "$COMP_WORDBREAKS" == *@* ]]; then insert="@"; else insert="$user@"; fi
   fi
   if (( cword == 1 )); then
-    [[ -n "$user" ]] || COMPREPLY=( $(compgen -W "list hosts doctor init completion --check-updates --help --version --" -- "$current") )
+    [[ -n "$user" ]] || COMPREPLY=( $(compgen -W "list hosts doctor init completion --check-updates --update --help --version --" -- "$current") )
     _ssha_add_hosts "$current" "$insert"
     return 0
   fi
@@ -147,7 +147,7 @@ _ssha() {
   local -a commands
   if (( CURRENT == 2 )); then
     if [[ "$PREFIX" != *@* ]]; then
-      commands=(list hosts doctor init completion --check-updates --help --version --)
+      commands=(list hosts doctor init completion --check-updates --update --help --version --)
       compadd -Q -- $commands
     fi
     _ssha_target

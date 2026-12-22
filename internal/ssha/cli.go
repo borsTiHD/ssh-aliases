@@ -23,6 +23,7 @@ const usage = `Usage:
   ssha init bash|zsh
   ssha completion bash|zsh
   ssha --check-updates
+  ssha --update
   ssha --help
   ssha -h
   ssha --version
@@ -41,6 +42,10 @@ type App struct {
 	// ConfigHome is the raw XDG_CONFIG_HOME value; see configHome.
 	ConfigHome string
 	Updates    *update.Checker
+	// Installer is nil if this build cannot replace itself.
+	Installer *update.Installer
+	// Interactive allows --check-updates to ask before installing.
+	Interactive bool
 	// InitUpdateCheck opts "ssha init" into the update check. It is off by
 	// default because the hook runs at every shell start.
 	InitUpdateCheck bool
@@ -68,6 +73,11 @@ func (a App) Run(ctx context.Context, args []string) error {
 			return errors.New("--check-updates takes no arguments")
 		}
 		return a.checkUpdates(ctx)
+	case "--update":
+		if len(args) != 1 {
+			return errors.New("--update takes no arguments")
+		}
+		return a.update(ctx)
 	case "init":
 		if len(args) != 2 || (args[1] != "bash" && args[1] != "zsh") {
 			return errors.New("usage: ssha init bash|zsh")
@@ -181,31 +191,11 @@ func (a App) autoCheckUpdate(ctx context.Context, status bool) error {
 	if manifest.Version != "" {
 		fmt.Fprintf(a.Err, "ssha: update available: %s (installed: %s)\n%s\n",
 			manifest.Version, a.Version, manifest.ReleaseURL)
+		if a.Installer != nil {
+			fmt.Fprintln(a.Err, "Run \"ssha --update\" to install it.")
+		}
 	}
 	return nil
-}
-
-func (a App) checkUpdates(ctx context.Context) error {
-	if a.Updates == nil {
-		return errors.New("update checking is not configured or is disabled")
-	}
-	if a.Version == "dev" {
-		return errors.New("cannot check updates for an unversioned development build")
-	}
-	if !a.Updates.Enabled(a.Version) {
-		return errors.New("update checking is not configured or is disabled")
-	}
-	manifest, available, err := a.Updates.CheckLatest(ctx, a.Version)
-	if err != nil {
-		return fmt.Errorf("check for updates from %s: %w", a.Updates.URL, err)
-	}
-	status := "up to date"
-	if available {
-		status = "update available"
-	}
-	_, err = fmt.Fprintf(a.Out, "Update check\n  Manifest URL: %s\n  Installed version: %s\n  Detected version: %s\n  Status: %s\n  Release: %s\n",
-		a.Updates.URL, a.Version, manifest.Version, status, manifest.ReleaseURL)
-	return err
 }
 
 func (a App) home() (string, error) {

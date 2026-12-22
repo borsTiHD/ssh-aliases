@@ -12,6 +12,7 @@ ssha doctor [--connect] [host]
 ssha init bash|zsh
 ssha completion bash|zsh
 ssha --check-updates
+ssha --update
 ssha --help
 ssha -h
 ssha --version
@@ -108,13 +109,15 @@ See [manual setup](./shell-integration.md).
 
 ```sh
 ssha --check-updates
+ssha --update
 ssha --help
 ssha --version
 ```
 
-The update command always makes a fresh request, ignoring the update cache,
-and never installs software. It reports the manifest URL, installed and
-detected versions, update status and release link. See [updates](./updates.md).
+`--check-updates` always makes a fresh request, ignoring the update cache. It
+reports the manifest URL, installed and detected versions, update status and
+release link. In a terminal, it offers to install an available update.
+`--update` installs it without asking. See [updates](./updates.md).
 `-h` is equivalent to `--help`; `-v` to `--version`.
 Help and version do not check for updates.
 

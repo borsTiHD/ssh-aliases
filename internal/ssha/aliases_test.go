@@ -1104,7 +1104,7 @@ func TestCLI(t *testing.T) {
 	home := t.TempDir()
 	for _, args := range [][]string{
 		{}, {"--help", "extra"}, {"--version", "extra"}, {"-v", "extra"},
-		{"--check-updates", "extra"}, {"list", "a", "b"},
+		{"--check-updates", "extra"}, {"--update", "extra"}, {"list", "a", "b"},
 		{"list", "--json", "host", "extra"}, {"completion"}, {"completion", "fish"}, {"completion", "bash", "extra"},
 		{"doctor", "--connect"}, {"doctor", "../bad"}, {"doctor", "host", "other"}, {"doctor", "--bad"},
 		{"list", "../bad"}, {"init"}, {"init", "fish"}, {"init", "bash", "extra"},

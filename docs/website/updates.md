@@ -4,16 +4,56 @@
 
 ```sh
 ssha --check-updates
+ssha --update
 ```
 
-This always requests fresh version metadata, regardless of the cache, and
-updates the cache. It reports the manifest URL, installed version, detected
-latest version, whether an update is available, and the release link. Missing
+`--check-updates` always requests fresh version metadata, regardless of the
+cache, and updates the cache. It reports the manifest URL, installed version,
+detected latest version, whether an update is available, and the release link.
+In a terminal, it then asks whether to install an available update; the default
+is no. If input or output is redirected, it only prints the report. Missing
 configuration or request failure causes an error; request errors include the
 manifest URL.
 
-**Nothing is downloaded or installed automatically.**
-To update, repeat the [installation](./installation.md) for the newer release.
+`--update` installs an available update without asking.
+**Without one of these two commands, nothing is downloaded or installed.**
+
+## How the update works
+
+`ssha` downloads the archive for your architecture from the same GitHub
+Releases page that it checks, verifies its SHA-256 checksum and starts the new
+version once with `--version`. Only then does it replace its own file. If any
+step fails or is interrupted, the previous version stays installed. Running
+sessions are not affected; the next call uses the new version. If `ssha` is
+called through a symlink, the link is kept and its target is replaced.
+
+The checksum detects damaged downloads. It is not a signature: as with the
+installer, you must trust the GitHub repository.
+
+`ssha` never uses `sudo`. It only updates itself if
+
+- it is a release build, not one from `go install`,
+- `SSHA_UPDATE_URL` is not set to a different address,
+- its file belongs to you and you can write to its directory.
+
+Otherwise, update it the way it was installed, for example with the
+[installation](./installation.md) commands or a package manager. Do not use
+`--update` for a copy managed by a package manager or version manager, even if
+the file belongs to you.
+
+After an update, [refresh the completion script](./shell-integration.md#refresh-completion)
+if you use one.
+
+Versions up to v0.8.0 cannot update themselves. Repeat the
+[installation](./installation.md) once for a newer release.
+
+To return to an older release, run its installer, for example for v0.8.0:
+
+```sh
+curl -fL --proto "=https" --proto-redir "=https" -o install.sh \
+  "https://github.com/borsTiHD/ssh-aliases/releases/download/v0.8.0/install.sh"
+sh install.sh
+```
 
 ## Automatic checks
 
@@ -33,7 +73,8 @@ Versions up to v0.7.1 check `https://borstihd.github.io/ssh-aliases/version.json
 instead. That file stays available and announces new releases as before.
 
 A newer stable release produces a stderr notice showing installed version,
-available version and a release link. Comparison is numeric:
+available version, a release link and, if this build can update itself, the
+`ssha --update` command. Comparison is numeric:
 `v0.10.0` is newer than `v0.9.0`. A stable `v1.0.0` supersedes `v1.0.0-rc.1`,
 but an older stable release does not suggest downgrading a newer candidate.
 
@@ -74,7 +115,7 @@ No cache reset is needed after an ordinary binary upgrade.
 
 ## Offline use and endpoint overrides
 
-Disable automatic and manual checks:
+Disable automatic and manual checks as well as `--update`:
 
 ```sh
 export SSHA_NO_UPDATE_CHECK=1
@@ -87,7 +128,7 @@ To use a different public endpoint:
 export SSHA_UPDATE_URL="https://your-server.example/version.json"
 ```
 
-Use HTTPS without embedded credentials. The request sends no token
+This also disables self-updates. Use HTTPS without embedded credentials. The request sends no token
 or browser login. Release binaries have the public URL embedded; a build
 without an embedded URL only checks when you set this variable.
 

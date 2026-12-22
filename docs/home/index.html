@@ -203,7 +203,7 @@
     <div class="principles">
       <div class="principle"><strong>SSH stays SSH.</strong><p>OpenSSH keeps handling your agent, keys and host configuration.</p></div>
       <div class="principle"><strong>No remote installation.</strong><p>No binary and no permanent loading hook on the server.</p></div>
-      <div class="principle"><strong>You stay in control.</strong><p>Manual installation. Update notices instead of automatic updates.</p></div>
+      <div class="principle"><strong>You stay in control.</strong><p>Update notices instead of automatic updates. <code>ssha --update</code> installs when you decide.</p></div>
     </div>
     <section class="section" id="downloads" aria-labelledby="downloads-title">
       <div class="section-heading">
@@ -289,7 +289,7 @@ eval "$(ssha init zsh)"
 eval "$(ssha init bash)"</code></pre>
         </article>
       </div>
-      <p class="privacy-note">Alias files are executable shell code: only use content you trust. Install updates by repeating these steps; your personal alias and SSH files are kept.</p>
+      <p class="privacy-note">Alias files are executable shell code: only use content you trust. Install updates with <code>ssha --update</code> or by repeating these steps; your personal alias and SSH files are kept.</p>
     </section>
   </main>
   <footer>

@@ -142,6 +142,12 @@ assets in `dist/`:
 | `install.sh` | [scripts/install.sh](../scripts/install.sh) with the release version filled in |
 | `version.json` | `version` and `release_url` for the update check |
 
+`ssha --update` replaces the binary with the `ssha` file from the archive. It
+requires the asset names, the checksum format and the output `ssha <version>` of
+`ssha --version`. Changes to any of these break updates from installed versions.
+It derives the download address from the embedded update URL, so a different
+`SSHA_UPDATE_URL` cannot redirect it.
+
 The names contain no version, so that
 `https://github.com/borsTiHD/ssh-aliases/releases/latest/download/<asset>` always
 delivers the latest release. **These names are permanent:** installed binaries,
@@ -173,7 +179,8 @@ Pushed `v*` tags start the [Release](../.github/workflows/release.yml) workflow:
    containing `-`) and fixes for older versions are published but never become
    the latest release.
 4. `verify` runs for the latest release only. It installs through the public
-   `latest` URL and checks the version and `ssha --check-updates`.
+   `latest` URL, checks the version and `ssha --check-updates`, and lets a build
+   with an older version number update itself with `ssha --update`.
 5. `pages` then calls the [Pages](../.github/workflows/pages.yml) workflow.
 
 The **Latest** marker decides which version all users receive. Do not move it
@@ -361,8 +368,8 @@ through `env`.
 
 | Action | Jobs |
 |---|---|
-| `actions/checkout` | all except `verify` and `deploy` |
-| `actions/setup-go` | CI `go`, Release `build` |
+| `actions/checkout` | all except `deploy` |
+| `actions/setup-go` | CI `go`, Release `build`, `verify` |
 | `oven-sh/setup-bun` | CI `docs`, Pages `build` |
 | `actions/upload-artifact`, `actions/download-artifact` | Release `build`, `release` |
 | `actions/upload-pages-artifact`, `actions/deploy-pages` | Pages `build`, `deploy` |

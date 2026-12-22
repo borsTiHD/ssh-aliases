@@ -74,6 +74,13 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .tool-versions
+          cache: false
       - name: Install the latest release and check for updates
         env:
           TAG: ${{ github.ref_name }}
@@ -94,6 +101,13 @@ jobs:
           done
           echo "::error::The latest release URLs do not deliver a working $TAG"
           exit 1
+      # The same code with an older version number must update itself to the release.
+      - name: Update an older build to the latest release
+        run: |
+          ssha="$(mktemp -d)/ssha"
+          go build -o "$ssha" -ldflags "-X main.version=v0.0.1 -X main.updateURL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/version.json" ./cmd/ssha
+          "$ssha" --update
+          [ "$("$ssha" --version)" = "ssha $GITHUB_REF_NAME" ]
 
   pages:
     needs: verify

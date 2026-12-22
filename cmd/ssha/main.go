@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime/debug"
+	"strings"
 	"syscall"
 
 	"github.com/borsTiHD/ssh-aliases/internal/ssha"
@@ -25,6 +26,30 @@ func buildVersion() string {
 		return info.Main.Version
 	}
 	return version
+}
+
+// selfInstaller returns nil unless this is a release build that checks its own
+// release source: downloads must come from where the version was announced.
+func selfInstaller(endpoint string) *update.Installer {
+	releases, ok := strings.CutSuffix(updateURL, "/latest/download/version.json")
+	if version == "dev" || !ok || endpoint != updateURL {
+		return nil
+	}
+	path, err := os.Executable()
+	if err != nil {
+		return nil
+	}
+	if path, err = filepath.EvalSymlinks(path); err != nil {
+		return nil
+	}
+	return &update.Installer{ReleasesURL: releases, Path: path}
+}
+
+// isTerminal also accepts devices such as /dev/null; reading an answer from
+// there ends immediately and counts as no.
+func isTerminal(file *os.File) bool {
+	info, err := file.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 func main() {
@@ -50,6 +75,7 @@ func run() int {
 		Version:         buildVersion(),
 		ConfigHome:      os.Getenv("XDG_CONFIG_HOME"),
 		InitUpdateCheck: os.Getenv("SSHA_INIT_UPDATE_CHECK") == "1",
+		Interactive:     isTerminal(os.Stdin) && isTerminal(os.Stdout),
 	}
 	endpoint := updateURL
 	if value, ok := os.LookupEnv("SSHA_UPDATE_URL"); ok {
@@ -57,6 +83,7 @@ func run() int {
 	}
 	if endpoint != "" && os.Getenv("SSHA_NO_UPDATE_CHECK") != "1" {
 		app.Updates = &update.Checker{URL: endpoint}
+		app.Installer = selfInstaller(endpoint)
 		// Without a usable cache directory every check contacts the endpoint.
 		if dir, err := os.UserCacheDir(); err == nil {
 			app.Updates.CacheFile = filepath.Join(dir, "ssha", "update-check.json")

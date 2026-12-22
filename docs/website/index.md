@@ -17,7 +17,7 @@ features:
   - title: No remote installation
     details: No binary or permanent loading hook is installed on your server.
   - title: You choose what runs
-    details: Share aliases across hosts or override them per host. Updates are announced, never installed automatically.
+    details: Share aliases across hosts or override them per host. Updates are announced and only installed when you ask for it.
 ---
 
 <LatestRelease />

@@ -76,8 +76,12 @@ func (c Checker) fetch(ctx context.Context) (Manifest, error) {
 	defer cancel()
 
 	var manifest Manifest
-	if err := requestJSON(ctx, c.Client, c.URL, 16*1024, &manifest); err != nil {
+	data, err := request(ctx, c.Client, c.URL, "application/json", 16*1024)
+	if err != nil {
 		return Manifest{}, fmt.Errorf("fetch version manifest: %w", err)
+	}
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		return Manifest{}, fmt.Errorf("fetch version manifest: decode JSON: %w", err)
 	}
 	if err := validateManifest(manifest); err != nil {
 		return Manifest{}, err
@@ -122,11 +126,12 @@ func validateURL(value string) error {
 	return nil
 }
 
-// requestJSON follows HTTPS redirects, because GitHub serves release assets
-// from a separate host. It never sends credentials.
-func requestJSON(ctx context.Context, client *http.Client, endpoint string, limit int64, target any) error {
+// request returns the response body of at most limit bytes. It follows HTTPS
+// redirects, because GitHub serves release assets from a separate host, and
+// never sends credentials.
+func request(ctx context.Context, client *http.Client, endpoint, accept string, limit int64) ([]byte, error) {
 	if err := validateURL(endpoint); err != nil {
-		return err
+		return nil, err
 	}
 	if client == nil {
 		client = http.DefaultClient
@@ -140,27 +145,24 @@ func requestJSON(ctx context.Context, client *http.Client, endpoint string, limi
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Accept", accept)
 	req.Header.Set("Cache-Control", "no-cache")
 	response, err := requestClient.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("HTTP %d", response.StatusCode)
+		return nil, fmt.Errorf("HTTP %d", response.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
 	if err != nil {
-		return fmt.Errorf("read response: %w", err)
+		return nil, fmt.Errorf("read response: %w", err)
 	}
 	if int64(len(data)) > limit {
-		return errors.New("JSON response exceeds size limit")
+		return nil, errors.New("response exceeds size limit")
 	}
-	if err := json.Unmarshal(data, target); err != nil {
-		return fmt.Errorf("decode JSON: %w", err)
-	}
-	return nil
+	return data, nil
 }

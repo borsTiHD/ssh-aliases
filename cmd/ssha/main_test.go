@@ -1,13 +1,20 @@
 package main
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
 	"encoding/pem"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -119,6 +126,91 @@ func TestExecutableUpdateConfiguration(t *testing.T) {
 				t.Fatalf("got %d requests for two runs; want %d", got, wantCalls)
 			}
 		})
+	}
+}
+
+// TestExecutableReplacesItself updates a real binary through a symlink from a
+// release that contains another real build.
+func TestExecutableReplacesItself(t *testing.T) {
+	root := t.TempDir()
+	var archive bytes.Buffer
+	asset := "ssha_linux_" + runtime.GOARCH + ".tar.gz"
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/releases/latest/download/version.json", "/other.json":
+			io.WriteString(w, `{"version":"v0.2.0","release_url":"https://example.test/release"}`)
+		case "/releases/download/v0.2.0/ssha_SHA256SUMS":
+			fmt.Fprintf(w, "%x  %s\n", sha256.Sum256(archive.Bytes()), asset)
+		case "/releases/download/v0.2.0/" + asset:
+			w.Write(archive.Bytes())
+		default:
+			t.Errorf("unexpected request %s", r.URL)
+		}
+	}))
+	defer server.Close()
+	build := func(version, path string) {
+		t.Helper()
+		cmd := exec.Command("go", "build", "-ldflags=-X main.version="+version+
+			" -X main.updateURL="+server.URL+"/releases/latest/download/version.json", "-o", path, ".")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("build: %v\n%s", err, out)
+		}
+	}
+	build("v0.2.0", filepath.Join(root, "new"))
+	data, err := os.ReadFile(filepath.Join(root, "new"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	compressed := gzip.NewWriter(&archive)
+	writer := tar.NewWriter(compressed)
+	if err := writer.WriteHeader(&tar.Header{Name: "ssha", Mode: 0755, Size: int64(len(data))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Write(data); err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(writer.Close(), compressed.Close()); err != nil {
+		t.Fatal(err)
+	}
+	binary, link := filepath.Join(root, "bin", "ssha"), filepath.Join(root, "link")
+	build("v0.1.0", binary)
+	if err := os.Symlink(binary, link); err != nil {
+		t.Fatal(err)
+	}
+	cert := filepath.Join(root, "server.crt")
+	if err := os.WriteFile(cert, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw}), 0600); err != nil {
+		t.Fatal(err)
+	}
+	run := func(argument string, env ...string) (string, error) {
+		cmd := exec.Command(link, argument)
+		for _, value := range os.Environ() {
+			if !strings.HasPrefix(value, "SSHA_") {
+				cmd.Env = append(cmd.Env, value)
+			}
+		}
+		cmd.Env = append(append(cmd.Env, "SSL_CERT_FILE="+cert, "SSL_CERT_DIR="+root, "XDG_CACHE_HOME="+filepath.Join(root, "cache")), env...)
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+	for _, env := range []string{"SSHA_UPDATE_URL=" + server.URL + "/other.json", "SSHA_NO_UPDATE_CHECK=1"} {
+		if out, err := run("--update", env); err == nil {
+			t.Fatalf("%s: self-update was allowed: %s", env, out)
+		}
+	}
+	if out, err := run("--version"); err != nil || out != "ssha v0.1.0\n" {
+		t.Fatalf("refused update changed the binary: %v, %s", err, out)
+	}
+	if out, err := run("--update"); err != nil || !strings.Contains(out, "Updated ssha from v0.1.0 to v0.2.0: "+binary) {
+		t.Fatalf("update: %v, %s", err, out)
+	}
+	if out, err := run("--version"); err != nil || out != "ssha v0.2.0\n" {
+		t.Fatalf("version after update: %v, %s", err, out)
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("update replaced the symlink: %v, %v", info, err)
+	}
+	if out, err := run("--update"); err != nil || !strings.Contains(out, "is up to date") {
+		t.Fatalf("second update: %v, %s", err, out)
 	}
 }
 
