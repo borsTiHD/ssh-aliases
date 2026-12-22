@@ -313,12 +313,36 @@ The workflow puts no tokens into the public Pages files or the binary.
 
 ## Publishing a tag
 
-Create the tag manually on the desired commit of `main`, which must already be
-pushed, and push the tag, for example:
+Use [scripts/tag-release.sh](../scripts/tag-release.sh) on an up-to-date `main`:
 
 ```sh
-git tag v0.7.0
-git push origin v0.7.0
+scripts/tag-release.sh             # show help
+scripts/tag-release.sh --dry-run minor
+scripts/tag-release.sh patch       # or minor, major
+```
+
+The script derives the next version from the highest stable tag on `origin`,
+shows it together with the commits since the last release, and creates and pushes
+the tag only after confirmation. It stops beforehand if:
+
+- another branch is checked out or the working tree is not clean,
+- `main` is behind, ahead of or diverged from `origin/main`,
+- there are no commits since the last release,
+- the tag already exists locally or a dry-run push is rejected,
+- the CI run for the commit is still in progress or did not succeed. If the
+  GitHub API returns no status, the script only prints a warning. Anonymous
+  requests are limited per IP address; set `GITHUB_TOKEN` to avoid that limit.
+
+A dry-run push checks access to the repository, but not GitHub rulesets. If the
+actual push is rejected, the script removes the local tag again. The tag is
+annotated, and signed if `tag.gpgSign` is set.
+
+Prerelease tags are created manually on the desired commit of `main`, which must
+already be pushed:
+
+```sh
+git tag -a -m "ssha v0.8.0-rc.1" v0.8.0-rc.1
+git push origin v0.8.0-rc.1
 ```
 
 The workflow files must be included in that commit. Do not create a release in
@@ -331,7 +355,7 @@ download links and `release_url` remain valid.
 Locally installed development builds without an embedded tag report the Go module
 version from the build information, if available (with a dirty marker where
 applicable), otherwise `dev`. Versioned release builds report the embedded tag.
-The script does not create a tag and publishes nothing when called locally; only
+`release.sh` does not create a tag and publishes nothing when called locally; only
 the release workflow publishes.
 
 ## Rebuilding a release
