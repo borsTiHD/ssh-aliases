@@ -113,7 +113,8 @@ ssha --version
 ```
 
 The update command always makes a fresh request, ignoring the update cache,
-and never installs software. See [updates](./updates.md).
+and never installs software. It reports the manifest URL, installed and
+detected versions, update status and release link. See [updates](./updates.md).
 `-h` is equivalent to `--help`; `-v` to `--version`.
 Help and version do not check for updates.
 

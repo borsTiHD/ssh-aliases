@@ -192,16 +192,19 @@ func (a App) checkUpdates(ctx context.Context) error {
 	if a.Version == "dev" {
 		return errors.New("cannot check updates for an unversioned development build")
 	}
-	manifest, err := a.Updates.Check(ctx, a.Version)
+	if !a.Updates.Enabled(a.Version) {
+		return errors.New("update checking is not configured or is disabled")
+	}
+	manifest, available, err := a.Updates.CheckLatest(ctx, a.Version)
 	if err != nil {
-		return fmt.Errorf("check for updates: %w", err)
+		return fmt.Errorf("check for updates from %s: %w", a.Updates.URL, err)
 	}
-	if manifest.Version == "" {
-		_, err = fmt.Fprintf(a.Out, "ssha is up to date (installed: %s)\n", a.Version)
-		return err
+	status := "up to date"
+	if available {
+		status = "update available"
 	}
-	_, err = fmt.Fprintf(a.Out, "ssha update available: %s (installed: %s)\n%s\n",
-		manifest.Version, a.Version, manifest.ReleaseURL)
+	_, err = fmt.Fprintf(a.Out, "Update check\n  Manifest URL: %s\n  Installed version: %s\n  Detected version: %s\n  Status: %s\n  Release: %s\n",
+		a.Updates.URL, a.Version, manifest.Version, status, manifest.ReleaseURL)
 	return err
 }
 

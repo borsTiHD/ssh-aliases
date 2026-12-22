@@ -47,6 +47,29 @@ func TestVersionComparison(t *testing.T) {
 	}
 }
 
+func TestCheckLatestReportsCurrentVersionAndAvailability(t *testing.T) {
+	for _, tc := range []struct {
+		name, latest, current string
+		wantAvailable         bool
+	}{
+		{"newer", "v0.2.0", "v0.1.0", true},
+		{"same", "v0.1.0", "v0.1.0", false},
+		{"installed newer", "v0.1.0", "v0.2.0", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				json.NewEncoder(w).Encode(Manifest{Version: tc.latest, ReleaseURL: "https://example.test/release"})
+			}))
+			defer server.Close()
+			latest, available, err := (Checker{URL: server.URL, Client: server.Client()}).
+				CheckLatest(context.Background(), tc.current)
+			if err != nil || latest.Version != tc.latest || available != tc.wantAvailable {
+				t.Fatalf("got manifest %+v, available %v, error %v", latest, available, err)
+			}
+		})
+	}
+}
+
 func TestUnversionedBuildsDoNotRequestUpdates(t *testing.T) {
 	for _, version := range []string{"dev", "(devel)", "", "v01.2.3", "v1.2.3-01", "v1.2.3-rc..1"} {
 		got, err := (Checker{URL: "not-a-url"}).Check(context.Background(), version)

@@ -56,18 +56,32 @@ func (c Checker) Enabled(current string) bool {
 // is newer than current. With a CacheFile it records the result, including
 // failures, but not cancellations by the caller.
 func (c Checker) Check(ctx context.Context, current string) (Manifest, error) {
-	if !c.Enabled(current) {
+	latest, available, err := c.CheckLatest(ctx, current)
+	if err != nil {
+		return Manifest{}, err
+	}
+	if !available {
 		return Manifest{}, nil
+	}
+	return latest, nil
+}
+
+// CheckLatest always contacts the manifest endpoint and returns its validated
+// manifest along with whether it is newer than current. With a CacheFile it
+// records the result, including failures, but not cancellations by the caller.
+func (c Checker) CheckLatest(ctx context.Context, current string) (Manifest, bool, error) {
+	if !c.Enabled(current) {
+		return Manifest{}, false, nil
 	}
 	latest, err := c.fetch(ctx)
 	if err != nil {
 		if ctx.Err() == nil {
 			_ = c.storeCache(cacheRecord{Failed: true})
 		}
-		return Manifest{}, err
+		return Manifest{}, false, err
 	}
 	_ = c.storeCache(cacheRecord{Manifest: &latest})
-	return newerManifest(latest, current), nil
+	return latest, newerManifest(latest, current).Version != "", nil
 }
 
 // fetch returns the validated manifest from the endpoint.

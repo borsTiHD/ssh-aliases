@@ -7,9 +7,10 @@ ssha --check-updates
 ```
 
 This always requests fresh version metadata, regardless of the cache, and
-updates the cache. It announces a newer stable release with a link or
-confirms the installed version is current. Missing configuration or request
-failure causes an error.
+updates the cache. It reports the manifest URL, installed version, detected
+latest version, whether an update is available, and the release link. Missing
+configuration or request failure causes an error; request errors include the
+manifest URL.
 
 **Nothing is downloaded or installed automatically.**
 To update, repeat the [installation](./installation.md) for the newer release.

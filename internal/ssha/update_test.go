@@ -80,16 +80,17 @@ func TestManualUpdateCheck(t *testing.T) {
 	}{
 		{
 			name: "update available", latest: "v0.2.0", version: "v0.1.0",
-			wantOutput:  "ssha update available: v0.2.0 (installed: v0.1.0)\nhttps://example.test/release\n",
+			wantOutput:  "Update check\n  Manifest URL: %s\n  Installed version: v0.1.0\n  Detected version: v0.2.0\n  Status: update available\n  Release: https://example.test/release\n",
 			wantRequest: true,
 		},
 		{
 			name: "up to date", latest: "v0.1.0", version: "v0.1.0",
-			wantOutput: "ssha is up to date (installed: v0.1.0)\n", wantRequest: true,
+			wantOutput:  "Update check\n  Manifest URL: %s\n  Installed version: v0.1.0\n  Detected version: v0.1.0\n  Status: up to date\n  Release: https://example.test/release\n",
+			wantRequest: true,
 		},
 		{
 			name: "request failure", status: http.StatusServiceUnavailable, version: "v0.1.0",
-			wantError: "check for updates: fetch version manifest: HTTP 503", wantRequest: true,
+			wantError: "check for updates from %s: fetch version manifest: HTTP 503", wantRequest: true,
 		},
 		{
 			name: "unconfigured", version: "v0.1.0",
@@ -119,14 +120,19 @@ func TestManualUpdateCheck(t *testing.T) {
 			}
 			err := app.Run(context.Background(), []string{"--check-updates"})
 			if tc.wantError != "" {
-				if err == nil || err.Error() != tc.wantError {
+				wantError := strings.Replace(tc.wantError, "%s", server.URL, 1)
+				if err == nil || err.Error() != wantError {
 					t.Fatalf("got error %v; want %q", err, tc.wantError)
 				}
 			} else if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if out.String() != tc.wantOutput {
-				t.Fatalf("got output %q; want %q", out.String(), tc.wantOutput)
+			wantOutput := tc.wantOutput
+			if wantOutput != "" {
+				wantOutput = strings.Replace(wantOutput, "%s", server.URL, 1)
+			}
+			if out.String() != wantOutput {
+				t.Fatalf("got output %q; want %q", out.String(), wantOutput)
 			}
 			wantCalls := 0
 			if tc.wantRequest && tc.version != "dev" {
@@ -242,7 +248,7 @@ func TestUpdateCheckUsesCache(t *testing.T) {
 			}
 			out, _, err = run([]string{"--check-updates"}, false)
 			if calls != 2 || (err == nil) != (status == http.StatusOK) ||
-				status == http.StatusOK && out != "ssha update available: v0.2.0 (installed: v0.1.0)\nhttps://example.test/release\n" {
+				status == http.StatusOK && !strings.Contains(out, "Detected version: v0.2.0") {
 				t.Fatalf("manual check must bypass the cache: %v, calls %d, stdout %q", err, calls, out)
 			}
 		})
