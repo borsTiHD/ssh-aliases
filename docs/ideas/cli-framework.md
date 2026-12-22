@@ -6,7 +6,7 @@ For now, `ssha` keeps its own small argument dispatcher. Today, a framework such
 
 ## When to reconsider
 
-The question is worth revisiting if the CLI gains significantly more commands or options, or if generated help, shell completion and consistent argument validation bring real value. The single `--bootstrap` flag of `ssha-pages` still does not need a framework.
+The question is worth revisiting if the CLI gains significantly more commands or options, or if generated help, shell completion and consistent argument validation bring real value.
 
 ## Possible direction
 

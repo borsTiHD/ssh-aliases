@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["docs/.vitepress/*.mts", "scripts/docs*.ts"]
+  "include": ["docs/.vitepress/*.mts", "docs/.vitepress/theme/*.ts", "scripts/docs*.ts"]
 }

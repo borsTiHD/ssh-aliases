@@ -1,11 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { docsBase, readRelease, USER_PAGES } from '../../scripts/docs-site.ts'
-
-const RELEASE = await readRelease()
-const RELEASE_NOTE = RELEASE.preview
-  ? '::: warning Local preview\nThis is a documentation preview, not a published release. Example download links are not usable.\n:::'
-  : `Documentation for **ssha ${RELEASE.version}**.`
-const QUICK_INSTALLATION = `\`\`\`sh\n${RELEASE.quick_installation}\n\`\`\``
+import { DOCS_BASE, USER_PAGES } from '../../scripts/docs-site.ts'
 
 export default defineConfig({
   srcDir: 'website',
@@ -13,18 +7,8 @@ export default defineConfig({
   lang: 'en-US',
   title: 'ssha',
   description: 'Bring your local aliases into an interactive remote Bash session using OpenSSH.',
-  base: docsBase(RELEASE),
+  base: DOCS_BASE,
   cleanUrls: false,
-  markdown: {
-    config(markdown) {
-      markdown.core.ruler.before('normalize', 'ssha-release', state => {
-        state.src = state.src
-          .replaceAll('<!-- SSHA_RELEASE -->', RELEASE_NOTE)
-          .replaceAll('<!-- SSHA_INSTALLATION -->', RELEASE.installation)
-          .replaceAll('<!-- SSHA_QUICK_INSTALLATION -->', QUICK_INSTALLATION)
-      })
-    }
-  },
   transformPageData(page) {
     if (!USER_PAGES.some(name => name === page.relativePath)) {
       throw new Error(`Unapproved documentation page: ${page.relativePath}`)
@@ -34,7 +18,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/quickstart' },
       { text: 'Install', link: '/installation' },
-      { text: 'Downloads', link: `${RELEASE.pages_url}/` }
+      { text: 'Downloads', link: 'https://borstihd.github.io/ssh-aliases/' }
     ],
     sidebar: [
       {
@@ -66,9 +50,6 @@ export default defineConfig({
       }
     ],
     search: { provider: 'local' },
-    outline: { level: [2, 3], label: 'On this page' },
-    footer: {
-      message: RELEASE.preview ? 'Local preview - not a published release' : `Documentation for ssha ${RELEASE.version}`
-    }
+    outline: { level: [2, 3], label: 'On this page' }
   }
 })

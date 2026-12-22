@@ -18,49 +18,7 @@ export const USER_PAGES = [
 
 export const DOCS_OUTPUT = 'docs/.vitepress/dist'
 
-export interface DocsRelease {
-  readonly version: string
-  readonly commit: string
-  readonly pages_url: string
-  readonly installation: string
-  readonly quick_installation: string
-  readonly preview: boolean
-}
-
-function isDocsRelease(value: unknown): value is DocsRelease {
-  return typeof value === 'object' && value !== null &&
-    'version' in value && typeof value.version === 'string' &&
-    'commit' in value && typeof value.commit === 'string' &&
-    'pages_url' in value && typeof value.pages_url === 'string' &&
-    'installation' in value && typeof value.installation === 'string' &&
-    'quick_installation' in value && typeof value.quick_installation === 'string' &&
-    'preview' in value && typeof value.preview === 'boolean'
-}
-
-export async function readRelease(): Promise<DocsRelease> {
-  const INPUT: unknown = JSON.parse(await readFile('build/docs-release.json', 'utf8'))
-  if (!isDocsRelease(INPUT) ||
-    !/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(INPUT.version) ||
-    !/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9._~%/-]*)?$/.test(INPUT.pages_url) ||
-    !INPUT.installation.includes('## Installation methods') ||
-    !INPUT.quick_installation.startsWith('bash -o pipefail -c ')) {
-    throw new Error('Invalid documentation release input; run docs:prepare locally or docs-input in the release workflow')
-  }
-  if (INPUT.preview) {
-    if (process.env.CI || INPUT.version !== 'v0.0.0' || INPUT.commit !== '') {
-      throw new Error('Preview documentation cannot be built in CI or used as release data')
-    }
-  } else if (!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(INPUT.commit) ||
-    (process.env.CI && (INPUT.commit !== process.env.GITHUB_SHA || INPUT.version !== process.env.GITHUB_REF_NAME ||
-      process.env.GITHUB_REF_TYPE !== 'tag'))) {
-    throw new Error('Documentation input does not match this stable release commit')
-  }
-  return INPUT
-}
-
-export function docsBase(release: DocsRelease): string {
-  return `${new URL(release.pages_url).pathname.replace(/\/$/, '')}/docs/`
-}
+export const DOCS_BASE = '/ssh-aliases/docs/'
 
 export async function regularFiles(directory: string): Promise<string[]> {
   const ROOT = await lstat(directory)
@@ -120,7 +78,7 @@ async function parseHtml(path: string): Promise<HtmlPage> {
   return PAGE
 }
 
-export async function checkOutput(directory: string, base: string): Promise<Record<string, string>> {
+export async function checkOutput(directory: string, base: string): Promise<number> {
   const FILES = await regularFiles(directory)
   const HTML_PAGES = new Set<string>(['404.html', ...USER_PAGES.map(page => page.replace(/\.md$/, '.html'))])
   const FILE_SET = new Set(FILES)
@@ -151,10 +109,5 @@ export async function checkOutput(directory: string, base: string): Promise<Reco
       }
     }
   }
-  const HASHES: Record<string, string> = {}
-  for (const NAME of FILES) {
-    const HASHER = new Bun.CryptoHasher('sha256')
-    HASHES[NAME] = HASHER.update(await readFile(join(directory, NAME))).digest('hex')
-  }
-  return HASHES
+  return FILES.length
 }

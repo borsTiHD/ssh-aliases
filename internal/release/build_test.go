@@ -1,9 +1,10 @@
-package main
+package release
 
 import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"encoding/json"
 	"io"
 	"os"
 	"os/exec"
@@ -11,6 +12,13 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/borsTiHD/ssh-aliases/internal/update"
+)
+
+const (
+	releases       = "https://github.com/borsTiHD/ssh-aliases/releases"
+	latestDownload = releases + "/latest/download"
 )
 
 // releaseEnv returns the test environment without variables that would
@@ -20,7 +28,7 @@ func releaseEnv(extra ...string) []string {
 	for _, value := range os.Environ() {
 		key, _, _ := strings.Cut(value, "=")
 		switch key {
-		case "SOURCE_DATE_EPOCH", "SSHA_UPDATE_URL", "GOFLAGS", "GOAMD64", "GOARM64", "GIT_DIR":
+		case "SOURCE_DATE_EPOCH", "GOFLAGS", "GOAMD64", "GOARM64", "GIT_DIR":
 			continue
 		}
 		env = append(env, value)
@@ -41,12 +49,9 @@ func releaseTree(t *testing.T) (root string, env []string) {
 		t.Skip("GNU tar is unavailable")
 	}
 	root = t.TempDir()
-	script, err := os.ReadFile("../../scripts/ci-build-release.sh")
-	if err != nil {
-		t.Fatal(err)
-	}
 	for path, data := range map[string]string{
-		"scripts/ci-build-release.sh": string(script),
+		"scripts/ci-build-release.sh": string(readFile(t, "../../scripts/ci-build-release.sh")),
+		"scripts/install.sh":          string(readFile(t, "../../scripts/install.sh")),
 		"README.md":                   "# ssha\n",
 		// The fake binary records the build settings that affect real output.
 		"bin/go": `#!/bin/sh
@@ -54,9 +59,10 @@ set -eu
 out=
 while [ "$#" -gt 0 ]; do
   [ "$1" = -o ] && out=$2
+  [ "$1" = -ldflags ] && flags=$2
   shift
 done
-printf 'binary %s %s %s [%s]\n' "$GOARCH" "${GOAMD64-}" "${GOARM64-}" "${GOFLAGS-}" > "$out"
+printf 'binary %s %s %s [%s] %s\n' "$GOARCH" "${GOAMD64-}" "${GOARM64-}" "${GOFLAGS-}" "$flags" > "$out"
 chmod +x "$out"
 `,
 	} {
@@ -92,7 +98,7 @@ func TestReleaseArchivesAreReproducible(t *testing.T) {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("release: %v\n%s", err, out)
 		}
-		return string(readFile(t, filepath.Join(root, "dist/ssha_v1.2.3_SHA256SUMS")))
+		return string(readFile(t, filepath.Join(root, "dist/ssha_SHA256SUMS")))
 	}
 
 	first := build("022", time.Unix(1, 0))
@@ -101,11 +107,9 @@ func TestReleaseArchivesAreReproducible(t *testing.T) {
 		t.Fatalf("checksums differ between builds:\n%s\n%s", first, second)
 	}
 
-	for arch, binary := range map[string]string{
-		"amd64": "binary amd64 v1 v8.0 []\n",
-		"arm64": "binary arm64 v1 v8.0 []\n",
-	} {
-		data := readFile(t, filepath.Join(root, "dist/ssha_v1.2.3_linux_"+arch+".tar.gz"))
+	for _, arch := range []string{"amd64", "arm64"} {
+		binary := "binary " + arch + " v1 v8.0 [] -s -w -X main.version=v1.2.3 -X main.updateURL=" + latestDownload + "/version.json\n"
+		data := readFile(t, filepath.Join(root, "dist/ssha_linux_"+arch+".tar.gz"))
 		compressed, err := gzip.NewReader(bytes.NewReader(data))
 		if err != nil {
 			t.Fatal(err)
@@ -139,6 +143,42 @@ func TestReleaseArchivesAreReproducible(t *testing.T) {
 		}
 		if strings.Join(names, " ") != "ssha README.md" {
 			t.Errorf("%s: archive entries %q", arch, names)
+		}
+	}
+}
+
+func TestReleaseMetadataMatchesVersion(t *testing.T) {
+	root, base := releaseTree(t)
+	cmd := exec.Command("bash", "scripts/ci-build-release.sh", "v1.2.3-rc.1")
+	cmd.Dir = root
+	cmd.Env = releaseEnv(append(base, "SOURCE_DATE_EPOCH=1700000000")...)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("release: %v\n%s", err, out)
+	}
+	var manifest update.Manifest
+	if err := json.Unmarshal(readFile(t, filepath.Join(root, "dist/version.json")), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	want := update.Manifest{Version: "v1.2.3-rc.1", ReleaseURL: releases + "/tag/v1.2.3-rc.1"}
+	if manifest != want {
+		t.Errorf("version.json: got %+v, want %+v", manifest, want)
+	}
+	installer := string(readFile(t, filepath.Join(root, "dist/install.sh")))
+	if !strings.Contains(installer, "\nVERSION=v1.2.3-rc.1\n") || strings.Contains(installer, "@VERSION@") {
+		t.Error("install.sh does not contain the release version")
+	}
+	check := exec.Command("sha256sum", "--strict", "-c", "ssha_SHA256SUMS")
+	check.Dir = filepath.Join(root, "dist")
+	out, err := check.CombinedOutput()
+	if err != nil || strings.Count(string(out), ": OK\n") != 4 {
+		t.Errorf("checksums must cover all other assets: %v\n%s", err, out)
+	}
+	for _, version := range []string{"1.2.3", "v1.2", "v01.2.3", "v1.2.3/x", "v1.2.3+build"} {
+		cmd := exec.Command("bash", "scripts/ci-build-release.sh", version)
+		cmd.Dir = root
+		cmd.Env = releaseEnv(append(base, "SOURCE_DATE_EPOCH=1700000000")...)
+		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "Usage:") {
+			t.Errorf("accepted version %q: %v, %s", version, err, out)
 		}
 	}
 }

@@ -21,7 +21,7 @@ func TestExecutableUpdateConfiguration(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		if r.Header.Get("Authorization") != "" {
-			t.Error("binary sent credentials to Pages")
+			t.Error("binary sent credentials to the update endpoint")
 		}
 		w.Write([]byte(`{"version":"v0.2.0","release_url":"https://github.com/owner/ssha/releases/tag/v0.2.0"}`))
 	}))
@@ -32,7 +32,7 @@ func TestExecutableUpdateConfiguration(t *testing.T) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
-	cert := filepath.Join(root, "pages.crt")
+	cert := filepath.Join(root, "server.crt")
 	data := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})
 	if err := os.WriteFile(cert, data, 0600); err != nil {
 		t.Fatal(err)

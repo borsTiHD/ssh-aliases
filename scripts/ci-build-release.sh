@@ -1,22 +1,15 @@
 #!/usr/bin/env bash
-# Builds the release archives in the Release workflow. To publish a new version,
+# Builds all release assets in the Release workflow. To publish a new version,
 # use scripts/release.sh instead.
 set -euo pipefail
 
-if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
   echo "Usage: bash scripts/ci-build-release.sh vMAJOR.MINOR.PATCH[-prerelease]" >&2
   exit 1
 fi
 
 version="$1"
-update_url="${SSHA_UPDATE_URL:-}"
-# Keep in sync with safePagesURL in cmd/ssha-pages/page.go.
-safe_url='^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~%/-]*)?(\?[A-Za-z0-9._~%=-]*)?$'
-if [ -n "$update_url" ] && [[ ! "$update_url" =~ $safe_url ]]; then
-  echo "SSHA_UPDATE_URL must be an HTTPS URL pointing to the public version.json," >&2
-  echo "using only ASCII letters, digits and . _ ~ % / - (optional query also =)" >&2
-  exit 1
-fi
+releases=https://github.com/borsTiHD/ssh-aliases/releases
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 # Archive timestamps come from the release commit, so rebuilding a tag
@@ -32,16 +25,20 @@ trap 'rm -f -- "$temp/ssha"; rmdir -- "$temp"' EXIT
 
 for arch in amd64 arm64; do
   CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOAMD64=v1 GOARM64=v8.0 GOFLAGS= go build -trimpath \
-    -ldflags "-s -w -X main.version=$version -X 'main.updateURL=$update_url'" -o "$temp/ssha" ./cmd/ssha
+    -ldflags "-s -w -X main.version=$version -X main.updateURL=$releases/latest/download/version.json" \
+    -o "$temp/ssha" ./cmd/ssha
   tar --create --file=- --format=gnu --sort=name \
     --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' \
     --mtime="@$SOURCE_DATE_EPOCH" \
     -C "$temp" ssha -C "$root" README.md |
-    gzip -n -9 > "dist/ssha_${version}_linux_${arch}.tar.gz"
+    gzip -n -9 > "dist/ssha_linux_${arch}.tar.gz"
 done
+
+sed "s/@VERSION@/$version/" scripts/install.sh > dist/install.sh
+printf '{\n  "version": "%s",\n  "release_url": "%s/tag/%s"\n}\n' \
+  "$version" "$releases" "$version" > dist/version.json
 
 (
   cd dist
-  sha256sum "ssha_${version}_linux_amd64.tar.gz" \
-    "ssha_${version}_linux_arm64.tar.gz" > "ssha_${version}_SHA256SUMS"
+  sha256sum ssha_linux_amd64.tar.gz ssha_linux_arm64.tar.gz install.sh version.json > ssha_SHA256SUMS
 )

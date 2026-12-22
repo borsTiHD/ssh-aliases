@@ -16,7 +16,7 @@ GOBIN="$install_dir" go install ./cmd/ssha
 
 Run one package's tests with `go test ./internal/ssha`, or target one test with
 `go test ./internal/ssha -run '^TestResolveTarget$'`. For other packages, use
-`./internal/update`, `./cmd/ssha`, or `./cmd/ssha-pages` in the same command.
+`./internal/update`, `./internal/release`, or `./cmd/ssha` in the same command.
 Tests use temporary files, fake SSH executables, local HTTP test servers,
 and isolated shells; they do not require a real SSH host. Zsh-specific checks
 are skipped when Zsh is unavailable (CI installs it).
@@ -31,21 +31,25 @@ are skipped when Zsh is unavailable (CI installs it).
   a private per-session remote file (size-checked), then start an interactive
   remote Bash in a second `ssh` call. No local session file is written; remote
   cleanup and signal/exit-status handling are part of this lifecycle.
-- `internal/update` owns version parsing, update checks with their private
-  result cache (`~/.cache/ssha/update-check.json` or under `XDG_CACHE_HOME`),
-  and GitHub release
-  discovery/download with checksum validation. `cmd/ssha-pages` uses it to
-  publish the download page, manifest, and verified release files; the page
-  template is embedded from `cmd/ssha-pages/index.html`.
+- `internal/update` owns version parsing and update checks with their private
+  result cache (`~/.cache/ssha/update-check.json` or under `XDG_CACHE_HOME`).
+- GitHub Releases is the only source for downloads, `install.sh` and update
+  checks (`version.json`). `scripts/ci-build-release.sh` builds all five assets;
+  their unversioned names are permanent, because installed binaries and the
+  website use `releases/latest/download/<asset>`.
+  `scripts/ci-publish-release.sh` validates them and creates the release.
+  `scripts/release.sh` checks `main` and pushes the next release tag.
+- `docs/home/index.html` (static download page) and `docs/website/` (VitePress)
+  form the GitHub Pages site. Downloads and commands are static; only version
+  details are loaded in the browser from the GitHub API, with a fallback.
 - `.github/workflows/ci.yml` runs format, vet, race-test, build, and
-  installed-binary smoke checks plus the documentation script tests on
-  pushes to `main` and pull requests. `.github/workflows/release.yml` reuses
-  it for `v*` tags, creates the GitHub release with its assets, and builds
-  and deploys GitHub Pages for stable tags; a manual run on `main` publishes
-  the Pages bootstrap. `scripts/ci-build-release.sh` builds static amd64/arm64
-  archives and their SHA-256 sums; `scripts/release.sh` checks `main` and
-  pushes the next release tag. `cmd/ssha-pages/ci_test.go` enforces
-  SHA-pinned actions, per-job permissions, and no `${{ }}` in `run` blocks.
+  installed-binary smoke checks plus the documentation tests and build on
+  pushes to `main` and pull requests. `.github/workflows/release.yml` reuses it
+  for `v*` tags, creates the GitHub release, verifies the latest release and
+  calls `.github/workflows/pages.yml`, which can also be run manually on `main`.
+- `internal/release` contains only tests: release scripts, installation
+  commands, website links, SHA-pinned actions, per-job permissions, and no
+  `${{ }}` in `run` blocks.
 
 See [README.md](../README.md) for the overview. `docs/website/` is the only
 maintained user documentation: CLI behavior is in
@@ -89,12 +93,11 @@ implemented.
   regular files (dotfile setups); connection, listing, and `doctor` must treat
   them consistently. Preserve remote trap cleanup and the original process
   status when changing connection behavior.
-- Keep update and release traffic HTTPS-only. `GITHUB_TOKEN` is passed
-  explicitly via `env`, is only for GitHub API requests, and must never be
-  sent with release asset downloads or forwarded through redirects. Release
-  assets are checked against their SHA-256 file before `gh release create`,
-  and the Pages job publishes them only after downloading and validating
-  them again.
+- Keep update and release traffic HTTPS-only. The CLI and installer send no
+  credentials and must not use the GitHub API, whose anonymous rate limit is
+  shared per IP address. Release assets are checked against their SHA-256 file
+  before `gh release create`. Binaries up to v0.7.1 check `version.json` on
+  GitHub Pages; the Pages workflow must keep publishing that copy.
 - Prefer the existing test seams: `t.TempDir`, fake executables on `PATH`,
   `httptest` servers, and shell execution in temporary homes. Add regression
   tests alongside the package behavior being changed.

@@ -19,20 +19,6 @@ type Manifest struct {
 	ReleaseURL string `json:"release_url"`
 }
 
-type ReleaseFiles struct {
-	AMD64     string
-	ARM64     string
-	Checksums string
-}
-
-func (m Manifest) Files() ReleaseFiles {
-	return ReleaseFiles{
-		AMD64:     "ssha_" + m.Version + "_linux_amd64.tar.gz",
-		ARM64:     "ssha_" + m.Version + "_linux_arm64.tar.gz",
-		Checksums: "ssha_" + m.Version + "_SHA256SUMS",
-	}
-}
-
 type Checker struct {
 	URL    string
 	Client *http.Client
@@ -90,7 +76,7 @@ func (c Checker) fetch(ctx context.Context) (Manifest, error) {
 	defer cancel()
 
 	var manifest Manifest
-	if _, err := requestJSON(ctx, c.Client, c.URL, nil, 16*1024, &manifest); err != nil {
+	if err := requestJSON(ctx, c.Client, c.URL, 16*1024, &manifest); err != nil {
 		return Manifest{}, fmt.Errorf("fetch version manifest: %w", err)
 	}
 	if err := validateManifest(manifest); err != nil {
@@ -136,72 +122,45 @@ func validateURL(value string) error {
 	return nil
 }
 
-func requestJSON(ctx context.Context, client *http.Client, endpoint string, header http.Header, limit int64, target any) (http.Header, error) {
-	response, err := getResponse(ctx, client, endpoint, header, false)
-	if err != nil {
-		return nil, err
-	}
-	defer response.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
-	if err != nil {
-		return nil, fmt.Errorf("read response: %w", err)
-	}
-	if int64(len(data)) > limit {
-		return nil, errors.New("JSON response exceeds size limit")
-	}
-	if err := json.Unmarshal(data, target); err != nil {
-		return nil, fmt.Errorf("decode JSON: %w", err)
-	}
-	return response.Header, nil
-}
-
-// getResponse sends a GET request with the given extra headers. Requests
-// carrying an Authorization header are API requests and must not be
-// redirected; downloads may follow HTTPS redirects but never forward
-// credentials.
-func getResponse(ctx context.Context, client *http.Client, endpoint string, header http.Header, download bool) (*http.Response, error) {
+// requestJSON follows HTTPS redirects, because GitHub serves release assets
+// from a separate host. It never sends credentials.
+func requestJSON(ctx context.Context, client *http.Client, endpoint string, limit int64, target any) error {
 	if err := validateURL(endpoint); err != nil {
-		return nil, err
+		return err
 	}
 	if client == nil {
 		client = http.DefaultClient
 	}
-	authenticated := header.Get("Authorization") != ""
 	requestClient := *client
 	requestClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
-		if authenticated && !download {
-			return errors.New("authenticated API redirects are not allowed")
-		}
 		if len(via) >= 5 {
 			return errors.New("too many redirects")
 		}
-		if err := validateURL(req.URL.String()); err != nil {
-			return err
-		}
-		// Release asset storage must never receive the GitHub token.
-		req.Header.Del("Authorization")
-		return nil
+		return validateURL(req.URL.String())
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if download {
-		req.Header.Set("Accept", "application/octet-stream")
-	} else {
-		req.Header.Set("Accept", "application/json")
-	}
+	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Cache-Control", "no-cache")
-	for name, values := range header {
-		req.Header[name] = append([]string(nil), values...)
-	}
 	response, err := requestClient.Do(req)
 	if err != nil {
-		return nil, err
+		return err
 	}
+	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		response.Body.Close()
-		return nil, fmt.Errorf("HTTP %d", response.StatusCode)
+		return fmt.Errorf("HTTP %d", response.StatusCode)
 	}
-	return response, nil
+	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
+	if err != nil {
+		return fmt.Errorf("read response: %w", err)
+	}
+	if int64(len(data)) > limit {
+		return errors.New("JSON response exceeds size limit")
+	}
+	if err := json.Unmarshal(data, target); err != nil {
+		return fmt.Errorf("decode JSON: %w", err)
+	}
+	return nil
 }

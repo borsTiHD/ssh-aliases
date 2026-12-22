@@ -20,14 +20,16 @@ features:
     details: Share aliases across hosts or override them per host. Updates are announced, never installed automatically.
 ---
 
-<!-- SSHA_RELEASE -->
+<LatestRelease />
 
 ## Quick installation
 
 This one-liner detects Linux amd64/arm64, verifies the release checksum and
 installs `ssha` to `~/.local/bin/ssha`.
 
-<!-- SSHA_QUICK_INSTALLATION -->
+```sh
+bash -o pipefail -c 'curl -fL --proto "=https" --proto-redir "=https" "https://github.com/borsTiHD/ssh-aliases/releases/latest/download/install.sh" | sh'
+```
 
 ::: warning Before running the installer
 The command downloads and executes the installer. Review the installer script

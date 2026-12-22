@@ -83,7 +83,7 @@
     .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
     h2 { margin: 0; font-size: 28px; letter-spacing: -1px; line-height: 1.3; }
     .section-subtitle { color: var(--muted); font-size: 14px; margin: 9px 0 0; }
-    .version { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--accent-line); border-radius: 99px; background: var(--pale); color: var(--green-dark); font: 12px var(--mono); white-space: nowrap; }
+    .version { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--accent-line); border-radius: 99px; background: var(--pale); color: var(--green-dark); font: 12px var(--mono); white-space: nowrap; text-decoration: none; }
     .version-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
     .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .download-card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
@@ -118,8 +118,9 @@
     .setup-card p { font-size: 13px; margin: 0 0 12px; color: var(--muted); }
     .setup-card pre { background: var(--soft-code); border-radius: 6px; padding: 13px; font-size: 11px; }
     .privacy-note { margin: 24px 0 0; font-size: 12px; color: var(--muted); }
-    .empty { background: var(--white); border: 1px solid var(--line); padding: 30px; border-radius: 12px; }
-    .empty p { color: var(--muted); margin: 10px 0 0; max-width: 620px; font-size: 14px; }
+    .release-notes { margin-top: 20px; font-size: 13px; }
+    .release-notes summary { cursor: pointer; font-weight: 600; }
+    .release-notes pre { margin-top: 12px; padding: 16px; background: var(--soft-code); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
     footer { margin-top: 64px; padding: 25px 0 32px; border-top: 1px solid var(--line); }
     .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font: 11px/1.8 var(--mono); }
     footer strong { color: var(--ink); }
@@ -163,8 +164,8 @@
       <div class="header-actions">
         <nav aria-label="Main navigation">
           <a href="#downloads">Downloads</a>
-          {{if .Version}}<a href="#installation">Installation</a>{{end}}
-          {{if .Version}}<a href="docs/">Documentation</a>{{end}}
+          <a href="#installation">Installation</a>
+          <a href="docs/">Documentation</a>
         </nav>
         <label class="theme-control" for="theme-select">Theme
           <select id="theme-select" disabled>
@@ -183,7 +184,7 @@
         <p class="eyebrow">Small tool. Familiar shell.</p>
         <h1>Your aliases.<br><span>On your servers.</span></h1>
         <p class="intro">Take your shell aliases with you. <code>ssha</code> loads local alias files into your remote Bash &mdash; OpenSSH handles the connection.</p>
-        <a class="button" href="#downloads">{{if .Version}}Download for Linux{{else}}See release status{{end}}<span class="arrow" aria-hidden="true">&darr;</span></a>
+        <a class="button" href="#downloads">Download for Linux<span class="arrow" aria-hidden="true">&darr;</span></a>
         <p class="hero-note">Linux &amp; WSL &nbsp;/&nbsp; amd64 &amp; arm64</p>
       </div>
       <div class="terminal" aria-label="Example: using local aliases in an SSH session">
@@ -206,39 +207,38 @@
     </div>
     <section class="section" id="downloads" aria-labelledby="downloads-title">
       <div class="section-heading">
-        <div><h2 id="downloads-title">Ready for your next session.</h2><p class="section-subtitle">The latest stable release. Straight from this page.</p></div>
-        {{if .Version}}<span class="version"><span class="version-dot" aria-hidden="true"></span>{{.Version}} &middot; stable</span>{{end}}
+        <div><h2 id="downloads-title">Ready for your next session.</h2><p class="section-subtitle">The latest stable release. Straight from GitHub Releases.</p></div>
+        <a class="version" href="https://github.com/borsTiHD/ssh-aliases/releases/latest"><span class="version-dot" aria-hidden="true"></span><span id="release-version">Latest stable release</span></a>
       </div>
-      {{if .Version}}
       <div class="downloads">
         <article class="download-card">
           <span class="platform">Linux / x86-64</span><h3>amd64</h3><p>For most Intel and AMD computers, servers and WSL systems.</p>
-          <a class="button" href="downloads/{{.Files.AMD64}}" download>Download Linux amd64<span class="arrow" aria-hidden="true">&darr;</span></a>
-          <span class="filename">{{.Files.AMD64}}</span>
+          <a class="button" href="https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_linux_amd64.tar.gz">Download Linux amd64<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="filename">ssha_linux_amd64.tar.gz</span>
         </article>
         <article class="download-card">
           <span class="platform">Linux / AArch64</span><h3>arm64</h3><p>For 64-bit ARM systems, such as ARM servers and compatible single-board computers.</p>
-          <a class="button" href="downloads/{{.Files.ARM64}}" download>Download Linux arm64<span class="arrow" aria-hidden="true">&darr;</span></a>
-          <span class="filename">{{.Files.ARM64}}</span>
+          <a class="button" href="https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_linux_arm64.tar.gz">Download Linux arm64<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="filename">ssha_linux_arm64.tar.gz</span>
         </article>
       </div>
       <div class="download-meta">
-        <div class="metadata-links"><a href="downloads/{{.Files.Checksums}}" download>Download SHA-256 checksums</a><a href="{{.ReleaseURL}}">Release on GitHub &nearr;</a></div>
+        <div class="metadata-links"><a href="https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_SHA256SUMS">Download SHA-256 checksums</a><a href="https://github.com/borsTiHD/ssh-aliases/releases">All releases on GitHub &nearr;</a></div>
         <span>Static binaries &middot; .tar.gz &middot; no Go required</span>
       </div>
+      <details class="release-notes" id="release-notes" hidden>
+        <summary>What&rsquo;s new in <span id="release-notes-version"></span></summary>
+        <pre id="release-notes-text"></pre>
+      </details>
       <p class="privacy-note">These downloads are public. macOS and native Windows are not supported.</p>
-      {{else}}
-      <div class="empty"><strong>No stable release published yet.</strong><p>This page is set up. Once the first stable release has been published, you will find the verified Linux downloads and matching installation instructions here.</p></div>
-      {{end}}
     </section>
-    {{if .Version}}
     <section class="section" id="installation" aria-labelledby="installation-title">
       <h2 id="installation-title">Set up locally. Then connect.</h2>
       <p class="section-subtitle">No <code>sudo</code>. Just one binary in your home directory. Choose between visible individual steps and the optional install script.</p>
       <div class="install-layout">
         <ol class="steps">
           <li><strong>Choose your architecture</strong><p>Check your system with <code>uname -m</code>: <code>x86_64</code> is amd64, <code>aarch64</code> is arm64. Select the matching instructions in the code panel.</p></li>
-          <li><strong>Download &amp; install</strong><p>The commands use <code>curl</code> to download the archive and checksums from this page. Run them in a separate download directory. Installation only proceeds after a successful download and checksum check.</p></li>
+          <li><strong>Download &amp; install</strong><p>The commands use <code>curl</code> to download the archive and checksums of the latest GitHub release. Run them in a separate download directory. Installation only proceeds after a successful download and checksum check.</p></li>
           <li><strong>Set PATH &amp; get started</strong><p>Extend your search path as shown below. Put your aliases in <code>~/.config/ssha/shared</code> and start with <code>ssha your-server</code>.</p></li>
         </ol>
         <div class="code-panel">
@@ -246,7 +246,18 @@
             <label class="arch-label" for="arch-select">Installation<select id="arch-select" disabled><option value="amd64">Linux amd64</option><option value="arm64">Linux arm64</option></select></label>
             <button class="copy" id="copy-install" type="button" hidden>Copy commands</button>
           </div>
-          <pre><code id="install-code">{{.Installation}}</code></pre>
+          <pre><code id="install-code">ARCH=amd64
+RELEASE=https://github.com/borsTiHD/ssh-aliases/releases/latest/download
+
+curl -fL --proto '=https' --proto-redir '=https' \
+  -o "ssha_linux_${ARCH}.tar.gz" "$RELEASE/ssha_linux_${ARCH}.tar.gz" &amp;&amp;
+curl -fL --proto '=https' --proto-redir '=https' \
+  -o ssha_SHA256SUMS "$RELEASE/ssha_SHA256SUMS" &amp;&amp;
+grep " ssha_linux_${ARCH}.tar.gz\$" ssha_SHA256SUMS | sha256sum -c - &amp;&amp;
+  tar -xzf "ssha_linux_${ARCH}.tar.gz" ssha &amp;&amp;
+  mkdir -p "$HOME/.local/bin" &amp;&amp;
+  install -m 0755 ssha "$HOME/.local/bin/ssha" &amp;&amp;
+  "$HOME/.local/bin/ssha" --version</code></pre>
           <p class="copy-status" id="copy-status" role="status" aria-live="polite">Run in a download directory; curl must be installed.</p>
           <noscript><p class="copy-status">For arm64, set <code>ARCH=arm64</code> in the code.</p></noscript>
         </div>
@@ -256,8 +267,8 @@
           <h3>Optional: one-line installation</h3>
           <button class="copy" id="copy-quick-install" type="button" hidden>Copy one-liner</button>
         </div>
-        <p class="copy-status">Pipes the script straight into a local shell with <code>curl | sh</code>, without saving a script file. Requires Bash and curl; <a href="install.sh">review install.sh first</a>. Only use this if you trust this page: the script is executable code. The SHA-256 check verifies the archive, not the trustworthiness of the script. The detailed commands above remain available as an alternative.</p>
-        <pre><code id="quick-install-code">{{.QuickInstallation}}</code></pre>
+        <p class="copy-status">Pipes the script straight into a local shell with <code>curl | sh</code>, without saving a script file. Requires Bash and curl; <a href="https://github.com/borsTiHD/ssh-aliases/releases/latest/download/install.sh">review install.sh first</a>. Only use this if you trust this repository: the script is executable code. The SHA-256 check verifies the archive, not the trustworthiness of the script. The detailed commands above remain available as an alternative.</p>
+        <pre><code id="quick-install-code">bash -o pipefail -c 'curl -fL --proto "=https" --proto-redir "=https" "https://github.com/borsTiHD/ssh-aliases/releases/latest/download/install.sh" | sh'</code></pre>
         <p class="copy-status" id="quick-copy-status" role="status" aria-live="polite">Detects Linux amd64/arm64 automatically, verifies the archive checksum and installs to ~/.local/bin. Temporary downloads are removed; shell configuration is not changed.</p>
       </div>
       <div class="setup">
@@ -280,10 +291,9 @@ eval "$(ssha init bash)"</code></pre>
       </div>
       <p class="privacy-note">Alias files are executable shell code: only use content you trust. Install updates by repeating these steps; your personal alias and SSH files are kept.</p>
     </section>
-    {{end}}
   </main>
   <footer>
-    <div class="wrap footer-inner"><span><strong>ssha</strong> &nbsp; Less typing. At home everywhere.</span>{{if .Version}}<a href="version.json">Version information &middot; JSON</a>{{else}}<span>GitHub Pages &middot; waiting for the first stable release</span>{{end}}</div>
+    <div class="wrap footer-inner"><span><strong>ssha</strong> &nbsp; Less typing. At home everywhere.</span><a href="https://github.com/borsTiHD/ssh-aliases">Source on GitHub</a></div>
   </footer>
   <script>
     (() => {
@@ -314,7 +324,35 @@ eval "$(ssha init bash)"</code></pre>
       });
     })();
   </script>
-  {{if .Version}}
+  <script>
+    // Downloads and commands work without this request: anonymous GitHub API
+    // calls are limited per IP address, so version details are optional.
+    (async () => {
+      try {
+        const response = await fetch("https://api.github.com/repos/borsTiHD/ssh-aliases/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" },
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        const release = await response.json();
+        const published = new Date(release.published_at);
+        if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name) || Number.isNaN(published.getTime())) {
+          throw new Error("Unexpected release data");
+        }
+        const date = published.toLocaleDateString("en", { dateStyle: "medium" });
+        document.getElementById("release-version").textContent = release.tag_name + " \u00b7 " + date;
+        if (release.body) {
+          document.getElementById("release-notes-version").textContent = release.tag_name;
+          document.getElementById("release-notes-text").textContent = release.body;
+          document.getElementById("release-notes").hidden = false;
+        }
+      } catch (error) {
+        console.warn("ssha: loading release details failed", error);
+      }
+    })();
+  </script>
   <script>
     (() => {
       const architecture = document.getElementById("arch-select");
@@ -360,6 +398,5 @@ eval "$(ssha init bash)"</code></pre>
       });
     })();
   </script>
-  {{end}}
 </body>
 </html>

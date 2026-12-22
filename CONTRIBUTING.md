@@ -35,7 +35,7 @@ For changes to the documentation or `scripts/`, also run:
 ```sh
 bun install --frozen-lockfile
 bun run docs:test
-bun run docs:check
+bun run docs:build
 ```
 
 The tests do not need a real SSH host. New features and bug fixes need tests in

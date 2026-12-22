@@ -17,10 +17,20 @@ To update, repeat the [installation](./installation.md) for the newer release.
 
 ## Automatic checks
 
-Versioned builds check the public `version.json` endpoint before a valid
-SSH connection, unless disabled or a cached result applies. The request
+Release builds check `version.json` of the latest
+[GitHub release](https://github.com/borsTiHD/ssh-aliases/releases/latest)
+before a valid SSH connection, unless disabled or a cached result applies. The request
 has a two-second total timeout, including redirects and body reading.
 HTTP caches are asked to revalidate.
+
+The default endpoint is
+`https://github.com/borsTiHD/ssh-aliases/releases/latest/download/version.json`.
+GitHub redirects it to `release-assets.githubusercontent.com`, so a proxy or
+firewall must allow HTTPS to both hosts. The GitHub API and its rate limits are
+not involved.
+
+Versions up to v0.7.1 check `https://borstihd.github.io/ssh-aliases/version.json`
+instead. That file stays available and announces new releases as before.
 
 A newer stable release produces a stderr notice showing installed version,
 available version and a release link. Comparison is numeric:
@@ -74,7 +84,7 @@ The cache remains untouched. Only the value `1` disables checking.
 To use a different public endpoint:
 
 ```sh
-export SSHA_UPDATE_URL="https://your-pages.example/version.json"
+export SSHA_UPDATE_URL="https://your-server.example/version.json"
 ```
 
 Use HTTPS without embedded credentials. The request sends no token

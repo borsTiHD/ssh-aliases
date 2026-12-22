@@ -4,9 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "docs:prepare": "go run ./cmd/ssha-pages --docs-preview",
     "docs:dev": "bun run scripts/docs.ts dev",
-    "docs:check": "bun run scripts/docs.ts check",
     "docs:build": "bun run scripts/docs.ts build",
     "docs:preview": "bun run scripts/docs.ts preview",
     "docs:typecheck": "tsc --noEmit",

@@ -46,8 +46,7 @@ test('approved pages cannot import internal documents', async () => {
 test('output checks nested links and fragments under a project mount', async () => {
   const DIRECTORY = await fixture(true)
   await writeFile(join(DIRECTORY, 'index.html'), '<a href="/project/docs/reference/json.html#content">JSON</a>')
-  const HASHES = await checkOutput(DIRECTORY, '/project/docs/')
-  expect(HASHES['reference/json.html']).toMatch(/^[a-f0-9]{64}$/)
+  expect(await checkOutput(DIRECTORY, '/project/docs/')).toBe(USER_PAGES.length + 1)
   await writeFile(join(DIRECTORY, 'index.html'), '<a href="/project/docs/reference/json.html#missing">JSON</a>')
   await expect(checkOutput(DIRECTORY, '/project/docs/')).rejects.toThrow('Broken documentation fragment')
   await writeFile(join(DIRECTORY, 'index.html'), '<a href="/project/docs/missing.html">Missing</a>')

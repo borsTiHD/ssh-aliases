@@ -1,4 +1,5 @@
-package main
+// Package release tests the release scripts, workflows and website commands.
+package release
 
 import (
 	"os"
@@ -123,75 +124,59 @@ func TestWorkflowsAvoidExpressionInjection(t *testing.T) {
 	}
 }
 
-func TestReleaseWorkflowPermissions(t *testing.T) {
+func TestWorkflowPermissions(t *testing.T) {
 	workflows := readWorkflows(t)
 	if !strings.Contains(workflows["ci.yml"], "\npermissions:\n  contents: read\n") {
 		t.Error("ci.yml must default to read-only contents permission")
 	}
-	release := workflows["release.yml"]
-	if !strings.Contains(release, "\npermissions: {}\n") {
-		t.Fatal("release.yml must grant no default permissions")
-	}
-	for name, job := range workflowJobs(t, release) {
-		if !strings.Contains(job, "\n    permissions:\n") {
-			t.Errorf("job %s must declare its permissions", name)
+	for _, workflow := range []string{"release.yml", "pages.yml"} {
+		if !strings.Contains(workflows[workflow], "\npermissions: {}\n") {
+			t.Errorf("%s must grant no default permissions", workflow)
 		}
-		if strings.Contains(job, "contents: write") != (name == "release") {
-			t.Errorf("job %s: only release may write repository contents", name)
-		}
-		deploys := name == "pages" || name == "bootstrap"
-		for _, permission := range []string{"pages: write", "id-token: write", "actions/deploy-pages@", "name: github-pages"} {
-			if strings.Contains(job, permission) != deploys {
-				t.Errorf("job %s: only pages and bootstrap may use %q", name, permission)
+		for name, job := range workflowJobs(t, workflows[workflow]) {
+			id := workflow + "/" + name
+			if !strings.Contains(job, "\n    permissions:\n") {
+				t.Errorf("job %s must declare its permissions", id)
+			}
+			if strings.Contains(job, "contents: write") != (id == "release.yml/release") {
+				t.Errorf("job %s: only the release job may write repository contents", id)
+			}
+			// The caller must grant what the deploy job of pages.yml needs.
+			deploys := id == "release.yml/pages" || id == "pages.yml/deploy"
+			for _, permission := range []string{"pages: write", "id-token: write"} {
+				if strings.Contains(job, permission) != deploys {
+					t.Errorf("job %s: only Pages deployment may use %q", id, permission)
+				}
 			}
 		}
 	}
 }
 
-func TestDocumentationCIIsReleaseOnlyAndComposesOneSite(t *testing.T) {
-	release := readWorkflows(t)["release.yml"]
-	jobs := workflowJobs(t, release)
-	if !strings.Contains(jobs["build"], `if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then`+"\n"+`            echo "stable=true"`) {
-		t.Fatal("build must mark only vMAJOR.MINOR.PATCH tags as stable")
-	}
-	for name, needs := range map[string]string{
-		"docs-input": "needs: [build, release]",
-		"docs-build": "needs: [build, docs-input]",
-		"pages":      "needs: [build, docs-build]",
+func TestPagesFollowOnlyTheVerifiedLatestRelease(t *testing.T) {
+	workflows := readWorkflows(t)
+	release := workflowJobs(t, workflows["release.yml"])
+	for name, want := range map[string]string{
+		"build":   "needs: check",
+		"release": "needs: build",
+		"verify":  "needs: release\n    if: needs.release.outputs.latest == 'true'",
+		"pages":   "needs: verify",
 	} {
-		job := jobs[name]
-		if !strings.Contains(job, "\n    if: needs.build.outputs.stable == 'true'\n") {
-			t.Errorf("%s must run only for stable release tags", name)
-		}
-		if !strings.Contains(job, "\n    "+needs+"\n") {
-			t.Errorf("%s must keep the chain docs-input -> docs-build -> pages: %s", name, needs)
+		if !strings.Contains(release[name], "\n    "+want+"\n") {
+			t.Errorf("release.yml/%s must declare %q", name, want)
 		}
 	}
-	if !strings.Contains(jobs["check"], "if: github.event_name == 'push' && github.ref_type == 'tag'") {
-		t.Error("release jobs must only run for pushed tags")
+	pages := workflowJobs(t, workflows["pages.yml"])
+	if !strings.Contains(pages["build"], "if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'") {
+		t.Error("the website must only be built from tags or main")
 	}
-	if !strings.Contains(jobs["bootstrap"], "if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'") {
-		t.Error("bootstrap must only run manually on main")
-	}
-	if !strings.Contains(jobs["docs-build"], "bun install --frozen-lockfile") {
-		t.Error("docs-build must use the locked dependencies")
-	}
-	for _, name := range []string{"pages", "bootstrap"} {
-		if !strings.Contains(jobs[name], "\n    concurrency:\n      group: pages\n      cancel-in-progress: false\n") {
-			t.Errorf("%s must share the non-cancelling pages concurrency group", name)
-		}
-	}
-	for _, name := range []string{"pages", "bootstrap"} {
-		job := jobs[name]
-		artifact := "github-pages-${{ github.run_attempt }}"
-		if !strings.Contains(job, "name: "+artifact) || !strings.Contains(job, "artifact_name: "+artifact) ||
-			!strings.Contains(job, "name: Wait for Pages artifact") || !strings.Contains(job, "actions: read") {
-			t.Errorf("%s must deploy a per-attempt artifact only after it is listed", name)
-		}
-	}
-	for name, job := range jobs {
-		if strings.Contains(job, "go run ./cmd/ssha-pages") && !strings.Contains(job, "GITHUB_TOKEN: ${{ github.token }}") {
-			t.Errorf("%s must pass GITHUB_TOKEN explicitly to ssha-pages", name)
+	for _, text := range []string{
+		"\n    concurrency:\n      group: pages\n      cancel-in-progress: false\n",
+		"name: Reject older release tags\n        if: github.ref_type == 'tag'\n",
+		"PAGES_ARTIFACT: ${{ needs.build.outputs.artifact }}",
+		"artifact_name: ${{ needs.build.outputs.artifact }}",
+	} {
+		if !strings.Contains(pages["deploy"], text) {
+			t.Errorf("pages.yml/deploy is missing %q", text)
 		}
 	}
 }

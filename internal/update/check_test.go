@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -159,9 +158,7 @@ func TestHTTPSAndRedirects(t *testing.T) {
 			t.Fatalf("accepted endpoint %q", endpoint)
 		}
 	}
-	var calls atomic.Int32
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls.Add(1)
 		switch r.URL.Path {
 		case "/redirect":
 			http.Redirect(w, r, "/version.json", http.StatusFound)
@@ -183,13 +180,5 @@ func TestHTTPSAndRedirects(t *testing.T) {
 		if _, err := checker.Check(context.Background(), "v1.0.0"); err == nil {
 			t.Fatalf("accepted redirect %s", path)
 		}
-	}
-	calls.Store(0)
-	var response any
-	if _, err := requestJSON(context.Background(), server.Client(), server.URL+"/redirect", http.Header{"Authorization": {"Bearer secret"}}, 1024, &response); err == nil {
-		t.Fatal("authenticated redirect accepted")
-	}
-	if calls.Load() != 1 {
-		t.Fatal("authenticated redirect followed")
 	}
 }

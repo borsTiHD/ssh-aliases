@@ -1,6 +1,6 @@
 # Installation
 
-<!-- SSHA_RELEASE -->
+<LatestRelease />
 
 ## Requirements
 
@@ -21,7 +21,65 @@
 No SCP/SFTP, remote binary or permanent remote loading hook is required.
 macOS and native Windows are not supported. WSL uses the Linux binary.
 
-<!-- SSHA_INSTALLATION -->
+## Release downloads
+
+All files come from the latest stable
+[GitHub release](https://github.com/borsTiHD/ssh-aliases/releases/latest).
+Choose the architecture reported by `uname -m`:
+
+| Architecture | `uname -m` | Archive |
+|---|---|---|
+| amd64 | `x86_64` or `amd64` | [Download Linux amd64](https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_linux_amd64.tar.gz) |
+| arm64 | `aarch64` or `arm64` | [Download Linux arm64](https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_linux_arm64.tar.gz) |
+
+[Download SHA-256 checksums](https://github.com/borsTiHD/ssh-aliases/releases/latest/download/ssha_SHA256SUMS).
+Verify the archive you download before installing it.
+
+## Installation methods
+
+Both methods verify the archive and install to `~/.local/bin/ssha`. A failed
+download or checksum stops installation. No Go, Bun, Node.js or `sudo` is
+required. Your network must allow HTTPS to `github.com` and
+`release-assets.githubusercontent.com`.
+
+### Installer
+
+This optional one-liner detects Linux amd64/arm64 and removes its temporary
+downloads. It does not modify shell configuration. It requires Bash, `curl`,
+`uname`, `grep`, `sha256sum`, `tar`, `mkdir`, `install`, `mktemp`, `rm` and
+`rmdir`.
+
+::: warning Before using the installer
+The installer executes downloaded code. You must trust the GitHub repository.
+The archive checksum does not authenticate the installer script.
+[Read the installer first](https://github.com/borsTiHD/ssh-aliases/releases/latest/download/install.sh),
+or use the manual method to inspect each step.
+:::
+
+```sh
+bash -o pipefail -c 'curl -fL --proto "=https" --proto-redir "=https" "https://github.com/borsTiHD/ssh-aliases/releases/latest/download/install.sh" | sh'
+```
+
+### Manual
+
+Run these steps in a new, empty download directory. On 64-bit ARM, set
+`ARCH=arm64` in the first line. They require `curl`, `grep`, `sha256sum`,
+`tar`, `mkdir` and `install`.
+
+```sh
+ARCH=amd64
+RELEASE=https://github.com/borsTiHD/ssh-aliases/releases/latest/download
+
+curl -fL --proto '=https' --proto-redir '=https' \
+  -o "ssha_linux_${ARCH}.tar.gz" "$RELEASE/ssha_linux_${ARCH}.tar.gz" &&
+curl -fL --proto '=https' --proto-redir '=https' \
+  -o ssha_SHA256SUMS "$RELEASE/ssha_SHA256SUMS" &&
+grep " ssha_linux_${ARCH}.tar.gz\$" ssha_SHA256SUMS | sha256sum -c - &&
+  tar -xzf "ssha_linux_${ARCH}.tar.gz" ssha &&
+  mkdir -p "$HOME/.local/bin" &&
+  install -m 0755 ssha "$HOME/.local/bin/ssha" &&
+  "$HOME/.local/bin/ssha" --version
+```
 
 ## Add ssha to PATH
 
@@ -62,10 +120,8 @@ Run `ssha --check-updates`, then use this page's installation method again
 for the newer published release. The existing binary is replaced only after
 the download and checksum check succeed.
 
-The commands request uncached responses and use a timestamp query parameter.
-This helps immediately after a release, but does not replace successful
-publication or checksum verification. If Pages is still publishing, wait
-and retry rather than skipping the check.
+If a new release is published between the two downloads of the manual method,
+the checksum check fails. Repeat the commands rather than skipping the check.
 
 See [updates](./updates.md) for caching, offline use and configuration.
 

@@ -111,6 +111,8 @@ OpenSSH output.
 
 Automatic update-check failures do not prevent SSH. Check connectivity or
 use [offline mode](./updates.md#offline-use-and-endpoint-overrides).
+Update checks and downloads need HTTPS access to `github.com` and
+`release-assets.githubusercontent.com`.
 For failed installation downloads, wait for release publication to finish
 and retry. Never bypass checksum verification.
 
