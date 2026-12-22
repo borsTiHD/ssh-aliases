@@ -2,18 +2,18 @@
 
 [![Latest release](https://img.shields.io/github/v/release/borsTiHD/ssh-aliases)](https://github.com/borsTiHD/ssh-aliases/releases)
 
-> **Einfache Installation für die normale Nutzung:** [ssha herunterladen und installieren](https://borstihd.github.io/ssh-aliases/)
+> **Just want to use it?** [Download and install ssha](https://borstihd.github.io/ssh-aliases/)
 
-`ssha` ist ein eigenständiges Go-CLI, das lokale Alias-Dateien pro Verbindung
-in eine interaktive Remote-Bash lädt. OpenSSH übernimmt Verbindung,
-SSH-Agent, Authentifizierung, Host-Key-Prüfung und Terminalverwaltung. Auf
-dem Ziel wird weder ein Binary noch ein dauerhafter Lade-Hook installiert.
+`ssha` is a standalone Go CLI that loads local alias files into an interactive
+remote Bash for each connection. OpenSSH handles the connection, SSH agent,
+authentication, host-key checks and terminal. Neither a binary nor a permanent
+loading hook is installed on the server.
 
-## Schnellstart
+## Quickstart
 
-Voraussetzungen sind Linux (einschließlich WSL) mit OpenSSH und auf dem
-Zielserver Bash. macOS und natives Windows werden nicht unterstützt. Nach der
-[Installation](https://borstihd.github.io/ssh-aliases/docs/installation.html):
+You need Linux (including WSL) with OpenSSH, and Bash on the server. macOS and
+native Windows are not supported. After the
+[installation](https://borstihd.github.io/ssh-aliases/docs/installation.html):
 
 ```sh
 mkdir -p ~/.config/ssha
@@ -21,37 +21,37 @@ echo "alias ll='ls -la'" >> ~/.config/ssha/shared
 ssha server-a
 ```
 
-`ssha list` zeigt die gefundenen Aliase, `ssha hosts` die Hosts aus der
-SSH-Konfiguration und `ssha --help` alle Befehle. SSH-Verbindungsoptionen wie
-Port, Benutzer, `IdentityFile` und `ProxyJump` werden in `~/.ssh/config`
-konfiguriert. `ssha` reicht keine beliebigen SSH-Optionen weiter.
+`ssha list` shows the aliases it finds, `ssha hosts` the hosts from your SSH
+configuration, and `ssha --help` all commands. Configure SSH connection options
+such as port, user, `IdentityFile` and `ProxyJump` in `~/.ssh/config`. `ssha`
+does not forward arbitrary SSH options.
 
-## Dokumentation
+## Documentation
 
-Die vollständige Nutzerdoku (Englisch) steht unter
+The full user documentation is at
 <https://borstihd.github.io/ssh-aliases/docs/>:
 
-- [Installation und Voraussetzungen](https://borstihd.github.io/ssh-aliases/docs/installation.html)
-- [Erste Schritte](https://borstihd.github.io/ssh-aliases/docs/quickstart.html)
-- [Alias-Dateien und Ladereihenfolge](https://borstihd.github.io/ssh-aliases/docs/aliases.html)
-- [Befehle](https://borstihd.github.io/ssh-aliases/docs/commands.html)
-- [Fehlerbehebung](https://borstihd.github.io/ssh-aliases/docs/troubleshooting.html)
+- [Installation and requirements](https://borstihd.github.io/ssh-aliases/docs/installation.html)
+- [Quickstart](https://borstihd.github.io/ssh-aliases/docs/quickstart.html)
+- [Alias files and loading order](https://borstihd.github.io/ssh-aliases/docs/aliases.html)
+- [Commands](https://borstihd.github.io/ssh-aliases/docs/commands.html)
+- [Troubleshooting](https://borstihd.github.io/ssh-aliases/docs/troubleshooting.html)
 
-## Entwicklung
+## Development
 
-Der Quellcode liegt unter <https://github.com/borsTiHD/ssh-aliases>. Zum Bauen
-ist Go 1.27.2 oder neuer nötig; `go install ./cmd/ssha` installiert das CLI
-aus dem Checkout.
+The source code is at <https://github.com/borsTiHD/ssh-aliases>. Building
+requires Go 1.27.2 or newer; `go install ./cmd/ssha` installs the CLI from a
+checkout.
 
-- [Entwicklung, Tests, Releases und GitHub Pages](docs/development-releases.md)
-- [Quellen der Nutzerdoku](docs/website/)
-- [Ideen und Konzepte für mögliche Erweiterungen](docs/ideas/README.md)
-- [Mitwirken](CONTRIBUTING.md) und [Sicherheitslücken melden](SECURITY.md)
+- [Development, tests, releases and GitHub Pages](docs/development-releases.md)
+- [User documentation sources](docs/website/)
+- [Ideas and concepts for possible extensions](docs/ideas/README.md)
+- [Contributing](CONTRIBUTING.md) and [reporting security issues](SECURITY.md)
 
-### Lokal ohne Installation
+### Run without installing
 
-`go run` baut und startet das CLI direkt aus dem Checkout. Ein installiertes
-Binary ist dafür nicht nötig:
+`go run` builds and starts the CLI directly from the checkout. No installed
+binary is needed:
 
 ```sh
 go run ./cmd/ssha --help
@@ -60,9 +60,9 @@ go run ./cmd/ssha list
 go run ./cmd/ssha hosts
 ```
 
-### Tests ausführen
+### Run the tests
 
-Die CI-Prüfungen lokal ausführen:
+Run the CI checks locally:
 
 ```sh
 test -z "$(gofmt -l cmd internal)"
@@ -71,6 +71,6 @@ go test -race ./...
 go build ./cmd/ssha
 ```
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

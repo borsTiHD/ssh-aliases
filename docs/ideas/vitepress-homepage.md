@@ -1,45 +1,41 @@
-# VitePress als Startseite: Leitidee
+# VitePress as the home page: concept
 
-## Ausgangspunkt
+## Background
 
-GitHub Pages veröffentlicht zwei Oberflächen nebeneinander: die schlanke
-Download-Startseite unter `/` (aus `cmd/ssha-pages/index.html`) und die
-englische VitePress-Doku unter `/docs/` (siehe
-[Entwicklung und Releases](../development-releases.md)). Alle Erklärungen und
-Installationshilfen liegen bereits in VitePress; die Download-Seite ist nur
-noch ein paralleler Einstieg. Release-Auswahl, Prüfsummen, Manifest und
-Installer sind unabhängig vom Frontend und werden aus denselben
-Go-Befehlsgeneratoren erzeugt.
+GitHub Pages publishes two interfaces side by side: the lightweight download
+home page at `/` (from `cmd/ssha-pages/index.html`) and the VitePress
+documentation at `/docs/` (see
+[Development and releases](../development-releases.md)). All explanations and
+installation help are already in VitePress; the download page is only a parallel
+entry point. Release selection, checksums, manifest and installer are
+independent of the frontend and come from the same Go command generators.
 
-## Wann neu bewerten?
+## When to reconsider
 
-- Inhalte der Download-Seite und der Doku laufen auseinander, oder die
-  doppelte Pflege kostet spürbar Aufwand.
-- Die Doku-Startseite soll der einzige Einstieg für Nutzer werden.
+- The content of the download page and the documentation drifts apart, or
+  maintaining both takes noticeable effort.
+- The documentation home page should become the only entry point for users.
 
-## Mögliche Richtung
+## Possible direction
 
-1. VitePress-Startseite nach `/` verschieben und `base` sowie alle Links
-   anpassen.
-2. Bestehende `/docs/`-Links mit getesteten Weiterleitungen oder
-   Kompatibilitätsseiten erhalten.
-3. Die Download-Startseite erst ablösen, wenn Barrierefreiheit,
-   Architekturwahl, Installationsanleitung und Nutzbarkeit ohne JavaScript in
-   VitePress abgenommen sind.
-4. `/version.json`, `/install.sh` und `/downloads/` unverändert weiterführen,
-   da installierte Binaries und kopierte Befehle diese Adressen verwenden.
+1. Move the VitePress home page to `/` and adjust `base` and all links.
+2. Preserve existing `/docs/` links with tested redirects or compatibility
+   pages.
+3. Only replace the download home page once accessibility, architecture
+   selection, installation instructions and usability without JavaScript have
+   been accepted in VitePress.
+4. Keep `/version.json`, `/install.sh` and `/downloads/` unchanged, because
+   installed binaries and copied commands use these addresses.
 
-## Offene Fragen
+## Open questions
 
-- Reichen statische Weiterleitungsseiten auf GitHub Pages, oder braucht es
-  dauerhaft Kompatibilitätsseiten unter `/docs/`?
-- Soll die deutsche Download-Seite ersatzlos entfallen, oder braucht die
-  englische Doku eine deutsche Kurzanleitung?
+- Are static redirect pages on GitHub Pages sufficient, or are permanent
+  compatibility pages needed under `/docs/`?
 
-## Abnahmekriterien für eine spätere Umsetzung
+## Acceptance criteria for a future implementation
 
-- `/` zeigt die VitePress-Startseite mit beiden Architektur-Downloads und
-  allen Installationswegen, auch ohne JavaScript.
-- Alte `/docs/`-Adressen führen ohne Fehlerseite zum passenden Inhalt.
-- `version.json`, `install.sh` und `downloads/` behalten Adresse und Inhalt;
-  `cmd/ssha-pages` prüft Herkunft und Prüfsummen wie bisher.
+- `/` shows the VitePress home page with both architecture downloads and all
+  installation methods, including without JavaScript.
+- Old `/docs/` addresses lead to the matching content without an error page.
+- `version.json`, `install.sh` and `downloads/` keep their addresses and
+  content; `cmd/ssha-pages` checks origin and checksums as before.

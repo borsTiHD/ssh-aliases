@@ -1,22 +1,22 @@
-# CLI-Framework: Leitidee für später
+# CLI framework: concept for later
 
-## Aktueller Stand
+## Current state
 
-`ssha` behält vorerst seinen kleinen eigenen Argument-Dispatcher. Ein Framework wie `urfave/cli` wäre heute vor allem zusätzliche Abhängigkeit und Anpassungsarbeit, ohne die eigentliche SSH- oder Alias-Logik zu vereinfachen.
+For now, `ssha` keeps its own small argument dispatcher. Today, a framework such as `urfave/cli` would mainly add a dependency and integration work without simplifying the actual SSH or alias logic.
 
-## Wann neu bewerten?
+## When to reconsider
 
-Die Frage lohnt sich erneut, wenn die CLI deutlich mehr Befehle oder Optionen bekommt oder wenn generierte Hilfe, Shell-Completion und konsistente Argumentvalidierung echten Mehrwert bringen. Für den einzelnen `--bootstrap`-Schalter von `ssha-pages` ist ein Framework weiterhin nicht nötig.
+The question is worth revisiting if the CLI gains significantly more commands or options, or if generated help, shell completion and consistent argument validation bring real value. The single `--bootstrap` flag of `ssha-pages` still does not need a framework.
 
-## Mögliche Richtung
+## Possible direction
 
-Falls ein Framework eingeführt wird, sollte es die Benutzerschnittstelle in `cmd/ssha` strukturieren. `internal/ssha` bleibt für SSH-Verhalten, Alias-Dateien, Updates und deren Tests zuständig. Für neue Entwicklung wäre `github.com/urfave/cli/v3` zu prüfen; das Framework sollte nicht in die Fachlogik durchsickern.
+If a framework is introduced, it should structure the user interface in `cmd/ssha`. `internal/ssha` remains responsible for SSH behavior, alias files, updates and their tests. `github.com/urfave/cli/v3` would be the candidate to evaluate for new development; the framework should not leak into the domain logic.
 
-## Verhalten, das erhalten bleiben muss
+## Behavior that must be preserved
 
-- Ein SSH-Ziel bleibt der normale Positionsaufruf: `ssha <[user@]host>`.
-- `list` und `init` bleiben reservierte Befehle; `ssha -- list` und `ssha -- init` müssen weiterhin gleichnamige SSH-Ziele erreichen.
-- Zielvalidierung, Ausgabe auf stdout/stderr, Update-Prüfung, Signalbehandlung und Exit-Codes bleiben unter Kontrolle der bestehenden App- und Prozessgrenzen.
-- Tests müssen die Argumentfälle und die injizierbaren Ein-/Ausgaben weiter ohne echte SSH-Verbindung prüfen können.
+- An SSH target remains the normal positional call: `ssha <[user@]host>`.
+- `list` and `init` remain reserved commands; `ssha -- list` and `ssha -- init` must still reach SSH targets with those names.
+- Target validation, stdout/stderr output, update checks, signal handling and exit codes remain under the control of the existing app and process boundaries.
+- Tests must still be able to check argument cases and the injectable input/output without a real SSH connection.
 
-Eine Einführung sollte erst erfolgen, wenn der erwartete Nutzen diese Komplexität rechtfertigt und die genannten CLI-Verträge durch Regressionstests abgesichert sind.
+A framework should only be introduced once the expected benefit justifies this complexity and regression tests cover the CLI contracts listed above.

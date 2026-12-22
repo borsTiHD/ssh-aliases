@@ -21,7 +21,7 @@ func TestThemeControlsAvailableBeforeAndAfterRelease(t *testing.T) {
 				`color-scheme: light dark`, `light-dark(`,
 				`:root[data-theme="light"]`, `:root[data-theme="dark"]`,
 				`id="theme-select"`, `<option value="system">System</option>`,
-				`<option value="light">Hell</option>`, `<option value="dark">Dunkel</option>`,
+				`<option value="light">Light</option>`, `<option value="dark">Dark</option>`,
 				`localStorage.getItem(THEME_STORAGE_KEY)`,
 				`localStorage.setItem(THEME_STORAGE_KEY, theme.value)`,
 				`localStorage.removeItem(THEME_STORAGE_KEY)`,
@@ -36,7 +36,7 @@ func TestThemeControlsAvailableBeforeAndAfterRelease(t *testing.T) {
 			if strings.Index(html, "localStorage.getItem") > strings.Index(html, "<style>") {
 				t.Fatal("saved theme must be restored before styling to avoid a theme flash")
 			}
-			if strings.Contains(html, `<html lang="de" data-theme=`) {
+			if strings.Contains(html, `<html lang="en" data-theme=`) {
 				t.Fatal("first visit must follow the system rather than force a saved theme")
 			}
 		})
