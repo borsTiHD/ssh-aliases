@@ -147,8 +147,7 @@ von Funktionsnamen darf diesen Code niemals ausführen.
    `function_overrides`-Arrays ergänzen. Auch auf Lesefehler darf weiterhin
    keine teilweise Ausgabe entstehen.
 6. CLI-Dokumentation und VitePress-Referenz gemeinsam aktualisieren:
-   `docs/usage.md`, `docs/website/aliases.md` und
-   `docs/website/reference/json.md`.
+   `docs/website/aliases.md` und `docs/website/reference/json.md`.
 
 ## Umgesetzte Tests
 

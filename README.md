@@ -11,43 +11,44 @@ dem Ziel wird weder ein Binary noch ein dauerhafter Lade-Hook installiert.
 
 ## Schnellstart
 
-Voraussetzungen: Linux (einschliesslich WSL), OpenSSH (`ssh`) und
-für den Build Go 1.27.2 oder neuer. macOS und natives Windows werden in
-Version 1 nicht unterstützt. Weitere lokale und Remote-Voraussetzungen stehen
-in der [Installationsanleitung](docs/installation.md).
+Voraussetzungen sind Linux (einschließlich WSL) mit OpenSSH und auf dem
+Zielserver Bash. macOS und natives Windows werden nicht unterstützt. Nach der
+[Installation](https://borstihd.github.io/ssh-aliases/docs/installation.html):
 
 ```sh
-go install ./cmd/ssha
+mkdir -p ~/.config/ssha
+echo "alias ll='ls -la'" >> ~/.config/ssha/shared
 ssha server-a
-ssha list
-ssha hosts
-ssha --help
 ```
 
-SSH-Verbindungsoptionen wie Port, Benutzer, `IdentityFile` und `ProxyJump`
-werden in `~/.ssh/config` konfiguriert. `ssha` reicht keine beliebigen
-SSH-Optionen weiter.
+`ssha list` zeigt die gefundenen Aliase, `ssha hosts` die Hosts aus der
+SSH-Konfiguration und `ssha --help` alle Befehle. SSH-Verbindungsoptionen wie
+Port, Benutzer, `IdentityFile` und `ProxyJump` werden in `~/.ssh/config`
+konfiguriert. `ssha` reicht keine beliebigen SSH-Optionen weiter.
 
 ## Dokumentation
 
-- [Installation, Voraussetzungen und optionale Shell-Integration](docs/installation.md)
-- [Befehle, Alias-Dateien, Hostliste und Completion](docs/usage.md)
-- [Automatische und manuelle Update-Prüfung](docs/updates.md)
-- [Verbindungsablauf, Cleanup und Fehlerbehandlung](docs/connection.md)
-- [Entwicklung, Tests, Releases und GitHub Pages](docs/development-releases.md)
-- [Ideen und Konzepte für mögliche Erweiterungen](docs/ideas/README.md)
-- [Mitwirken](CONTRIBUTING.md) und [Sicherheitslücken melden](SECURITY.md)
+Die vollständige Nutzerdoku (Englisch) steht unter
+<https://borstihd.github.io/ssh-aliases/docs/>:
+
+- [Installation und Voraussetzungen](https://borstihd.github.io/ssh-aliases/docs/installation.html)
+- [Erste Schritte](https://borstihd.github.io/ssh-aliases/docs/quickstart.html)
+- [Alias-Dateien und Ladereihenfolge](https://borstihd.github.io/ssh-aliases/docs/aliases.html)
+- [Befehle](https://borstihd.github.io/ssh-aliases/docs/commands.html)
+- [Fehlerbehebung](https://borstihd.github.io/ssh-aliases/docs/troubleshooting.html)
 
 ## Entwicklung
 
-Die neue englische Endnutzer-Doku wird aus [docs/website/](docs/website/) mit
-VitePress und Bun gebaut und beim nächsten stabilen Release parallel zur
-Download-Seite veröffentlicht. Lokaler Build und Vorschau stehen unter
-[Entwicklung und Releases](docs/development-releases.md#endnutzer-dokumentation-lokal-bearbeiten).
-Die bisherigen Nutzerlinks bleiben bis zur ersten erfolgreichen
-Veröffentlichung erhalten.
+Der Quellcode liegt unter <https://github.com/borsTiHD/ssh-aliases>. Zum Bauen
+ist Go 1.27.2 oder neuer nötig; `go install ./cmd/ssha` installiert das CLI
+aus dem Checkout.
 
-## Lokal ohne Installation
+- [Entwicklung, Tests, Releases und GitHub Pages](docs/development-releases.md)
+- [Quellen der Nutzerdoku](docs/website/)
+- [Ideen und Konzepte für mögliche Erweiterungen](docs/ideas/README.md)
+- [Mitwirken](CONTRIBUTING.md) und [Sicherheitslücken melden](SECURITY.md)
+
+### Lokal ohne Installation
 
 `go run` baut und startet das CLI direkt aus dem Checkout. Ein installiertes
 Binary ist dafür nicht nötig:
@@ -59,7 +60,7 @@ go run ./cmd/ssha list
 go run ./cmd/ssha hosts
 ```
 
-## Tests ausführen
+### Tests ausführen
 
 Die CI-Prüfungen lokal ausführen:
 

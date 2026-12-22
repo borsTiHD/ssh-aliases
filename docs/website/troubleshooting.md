@@ -63,8 +63,9 @@ Check:
 - Shell compatibility: shared files must work in your local shell and Bash.
 - Whether a complex alias is merely unsupported by the static listing.
 
-Local-only aliases are intentionally not uploaded. Functions are executed
-when sourced but are not shown as functions in the alias listing.
+Local-only aliases are intentionally not uploaded. The listing shows simple
+functions separately from aliases, but it can miss complex definitions; see
+[listing limitations](./aliases.md#inspect-aliases).
 
 ## Upload fails
 

@@ -77,6 +77,6 @@ Skizze für Artifact Attestations:
 - Tests in `internal/update` decken gültige, fehlende, falsche und zu große
   Signaturen sowie manipulierte `SHA256SUMS` mit alter Signatur ab.
 - Ein Release-Lauf mit Prerelease-Tag erzeugt eine gültige Attestierung bzw. Signatur.
-- Benutzer finden in der [Installationsanleitung](../installation.md) eine
+- Benutzer finden in der [Installationsanleitung](../website/installation.md) eine
   Anleitung zur Signaturprüfung; Schlüssel- bzw. Identitätsverwaltung ist in
   [Entwicklung und Releases](../development-releases.md) dokumentiert.

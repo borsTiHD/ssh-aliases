@@ -50,7 +50,7 @@ vorhandenen Hilfsmittel wie `t.TempDir`, Fake-Programme im `PATH` und
   zum Beispiel `fix(update): reject foreign release URLs` oder
   `docs: describe the GitHub release setup`.
 - Ein Pull Request behandelt ein Thema. Verhaltensänderungen aktualisieren die
-  zugehörige Doku in `docs/` und gegebenenfalls `docs/website/`.
+  Nutzerdoku in `docs/website/` und bei Bedarf die Entwicklungsdoku in `docs/`.
 - GitHub Actions werden per vollständigem Commit-SHA mit Versionskommentar
   gepinnt; `TestWorkflowActionsArePinned` prüft das.
 - Mit deinem Beitrag stimmst du zu, dass er unter der [MIT-Lizenz](LICENSE)

@@ -18,7 +18,7 @@ Der Upload verwendet bereits `LogLevel=ERROR`; dadurch unterdrückte Meldungen
 lassen sich nachträglich nicht sammeln. Ein Proxy-Prozess übernimmt die
 Optionen des äußeren SSH-Aufrufs nicht automatisch. Die konkrete Anzahl und
 Herkunft der Meldungen hängt deshalb von der SSH-/Proxy-Konfiguration ab.
-Siehe [Verbindungsablauf](../connection.md).
+Siehe [Verbindungsablauf](../website/connection.md).
 
 ## Ziel
 

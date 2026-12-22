@@ -46,10 +46,15 @@ are skipped when Zsh is unavailable (CI installs it).
   archives and their SHA-256 sums. `cmd/ssha-pages/ci_test.go` enforces
   SHA-pinned actions, per-job permissions, and no `${{ }}` in `run` blocks.
 
-See [README.md](../README.md) for the overview. Detailed CLI behavior and
-alias-file order are in [docs/usage.md](../docs/usage.md), runtime requirements
-and installation in [docs/installation.md](../docs/installation.md), and
-release/Pages setup in [docs/development-releases.md](../docs/development-releases.md).
+See [README.md](../README.md) for the overview. `docs/website/` is the only
+maintained user documentation: CLI behavior is in
+[commands.md](../docs/website/commands.md), alias-file order in
+[aliases.md](../docs/website/aliases.md), the connection lifecycle in
+[connection.md](../docs/website/connection.md), and runtime requirements and
+installation in [installation.md](../docs/website/installation.md). Update it
+with every behavior change. Building from source, connection invariants, and
+release/Pages setup are in
+[docs/development-releases.md](../docs/development-releases.md).
 Ideas for possible extensions are in [docs/ideas/](../docs/ideas/). Local,
 unversioned implementation plans may exist in `docs/plans/`; if present,
 check them before related changes and update an item's status when it is

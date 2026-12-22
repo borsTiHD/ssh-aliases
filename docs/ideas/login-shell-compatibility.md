@@ -11,7 +11,7 @@ Die Verbindung startet mit `bash --rcfile ... -i`. Damit wird die Remote-Bash
 interaktiv, aber nicht als Login-Shell ausgeführt. Ausgaben aus
 Authentifizierungsbanner und MOTD können deshalb von `ssh <host>` abweichen.
 Insbesondere spätere Ausgaben aus Login-Profilen oder Ansible-Hooks können
-fehlen. Diese Abweichung ist in der [Verbindungsdokumentation](../connection.md)
+fehlen. Diese Abweichung ist in der [Nutzerdoku](../website/troubleshooting.md#banner-or-motd-differs-from-ordinary-ssh)
 beschrieben.
 
 ## Mögliche Richtung
@@ -63,6 +63,6 @@ anschliessend die Aliasdatei in der erwarteten Reihenfolge lädt.
   verändert.
 - Ein Fehler im Login-Modus erhält den definierten Exitstatus und räumt
   die Sessiondatei best effort auf. Auch im Login-Modus muss die Datei sich
-  beim vollständigen Einlesen selbst löschen (siehe [Verbindung](../connection.md)).
+  beim vollständigen Einlesen selbst löschen (siehe [Verbindungsablauf](../website/connection.md#two-ssh-connections)).
 - Die Dokumentation erklärt, dass Login-Profile zusätzliche Befehle und
   Seiteneffekte ausführen können.

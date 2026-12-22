@@ -50,6 +50,53 @@ temporären Home-Verzeichnissen ausgeführt. Bash und Zsh werden getestet;
 fehlt lokal Zsh, wird nur dieser Hook-Test übersprungen. In CI wird Zsh
 installiert.
 
+## Aus dem Quellcode installieren
+
+```sh
+go install ./cmd/ssha
+```
+
+Ohne Checkout geht es mit einem veröffentlichten Tag:
+
+```sh
+go install github.com/borsTiHD/ssh-aliases/cmd/ssha@vX.Y.Z
+```
+
+Das Binary landet in `GOBIN`, falls gesetzt, sonst in
+`$(go env GOPATH)/bin`, nicht in `~/.local/bin`. Dieses Verzeichnis muss im
+`PATH` liegen. So gebaute Binaries enthalten keine Update-Adresse und prüfen
+nur auf Updates, wenn `SSHA_UPDATE_URL` gesetzt ist.
+
+## Verbindungsablauf ändern
+
+Das sichtbare Verhalten beschreibt
+[Connection lifecycle](website/connection.md). Bei Änderungen an
+[session.go](../internal/ssha/session.go) müssen diese Eigenschaften erhalten
+bleiben:
+
+- **Upload über stdin mit `-T`:** `RequestTTY force` in `~/.ssh/config` würde
+  die Alias-Daten sonst durch ein Pseudo-Terminal leiten und verändern.
+- **Exklusives Anlegen und Größenprüfung:** Die Session-Datei wird mit
+  `set -C` neu angelegt. Remote-Startdateien, die von stdin lesen, können
+  Alias-Daten verbrauchen; das fällt nur durch den Größenvergleich auf. Bei
+  Fehler oder Signal wird die angefangene Datei entfernt.
+- **Selbstlöschung statt Sperre:** Bash liest eine `--rcfile` vollständig ein,
+  bevor sie Befehle daraus ausführt. Deshalb darf die erste Zeile die Datei
+  löschen, und die Altersbereinigung trifft nur Reste abgebrochener
+  Verbindungen. Der Remote-Trap räumt auf, falls Bash die Datei nicht gelesen
+  hat, und erhält den Exit-Status.
+- **Altersbereinigung nur best effort:** Sie warnt bei Fehlern, bricht aber
+  nicht ab. Alle anderen Vorbereitungsschritte müssen gelingen. Nach einem
+  Fehler wird keine weitere SSH-Verbindung aufgebaut.
+- **`LogLevel=ERROR` statt `ssh -q`:** Fehler der Vorbereitung bleiben
+  sichtbar. Die Hauptverbindung behält die normale SSH-Ausgabe.
+- **Statuszeilen ohne Animation oder Cursor-Steuerung:** Passwort- und
+  Host-Key-Rückfragen, Banner und Fehler von OpenSSH bleiben so bedienbar.
+- **Keine eigenen Multiplexing-Optionen:** SSH-Optionen gehören in
+  `~/.ssh/config`; `ssha doctor <host>` wertet sie nur aus.
+- **Signale:** HUP, INT und TERM gehen an den laufenden OpenSSH-Prozess. Endet
+  er nicht, wird er nach zwei Sekunden beendet.
+
 ## Build- und Release-Ablauf
 
 ### Endnutzer-Dokumentation lokal bearbeiten
@@ -58,6 +105,7 @@ Die öffentlichen englischen VitePress-Quellen liegen ausschließlich unter
 `docs/website/`. Alle anderen Dokumente unter `docs/` sind Repository-Dokumentation
 und werden nicht von VitePress veröffentlicht. Der Name `website` unterscheidet
 die Markdown-Quellen vom VitePress-Verzeichnis `public` für statische Assets.
+`docs/website/` ist die einzige gepflegte Nutzerdoku.
 Entwicklungsdoku, Ideen und Pläne bleiben außerhalb dieses Quellverzeichnisses.
 Eine explizite Seitenliste und Artefaktprüfung verhindern deren Veröffentlichung.
 
