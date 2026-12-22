@@ -7,5 +7,4 @@ acceptance criteria but are not a commitment to implement them.
 - [CLI framework](cli-framework.md)
 - [Signed releases](signed-releases.md)
 - [Grouping SSH diagnostics from preparation](ssh-preparation-diagnostics.md)
-- [Showing functions in the alias overview](function-listing.md)
 - [VitePress as the home page](vitepress-homepage.md)
