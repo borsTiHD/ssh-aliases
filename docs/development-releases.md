@@ -35,7 +35,7 @@ test -z "$(gofmt -l cmd internal)"
 go vet ./...
 go test -race ./...
 go build ./cmd/ssha
-bash scripts/release.sh v0.1.0
+bash scripts/ci-build-release.sh v0.1.0
 ```
 
 [CI](../.github/workflows/ci.yml) runs on every push to `main` and for every
@@ -135,7 +135,7 @@ In CI, `oven-sh/setup-bun` installs the Bun version from `.tool-versions`.
 
 ### Combined publication
 
-[scripts/release.sh](../scripts/release.sh) builds static Linux amd64/arm64
+[scripts/ci-build-release.sh](../scripts/ci-build-release.sh) builds static Linux amd64/arm64
 binaries, embeds the tag version via `-ldflags`, and creates archives with
 SHA-256 checksums in `dist/`. The archives are reproducible: the same commit and
 Go version produce bit-identical archives and checksums
@@ -145,7 +145,7 @@ Pushed `v*` tags start the [Release](../.github/workflows/release.yml) workflow:
 
 1. `check` runs the complete CI as a reusable workflow.
 2. `build` only accepts tags of the form `vMAJOR.MINOR.PATCH[-prerelease]`,
-   requires the repository variable `SSHA_UPDATE_URL`, builds with `release.sh`
+   requires the repository variable `SSHA_UPDATE_URL`, builds with `ci-build-release.sh`
    and stores `dist/` as a workflow artifact.
 3. `release` checks the archives against their SHA-256 file and uses
    `gh release create --verify-tag` to create the GitHub release for the
@@ -263,7 +263,7 @@ already exists. A run of an older tag is not a substitute.
    `SSHA_UPDATE_URL=https://borstihd.github.io/ssh-aliases/version.json`.
    The variable is public and not a secret. Release builds abort explicitly if it
    is missing or empty; the `build` job logs the effective value as
-   `SSHA_UPDATE_URL=...` before the build. The release script only accepts
+   `SSHA_UPDATE_URL=...` before the build. The build script only accepts
    `https://` URLs made up of ASCII letters, digits and `.`, `_`, `~`, `%`, `/`,
    `-`, optionally with a port and a query of the same characters plus `=`. User
    information, fragments and shell metacharacters such as `$`, `(`, `;`, `&` or
@@ -313,12 +313,12 @@ The workflow puts no tokens into the public Pages files or the binary.
 
 ## Publishing a tag
 
-Use [scripts/tag-release.sh](../scripts/tag-release.sh) on an up-to-date `main`:
+Use [scripts/release.sh](../scripts/release.sh) on an up-to-date `main`:
 
 ```sh
-scripts/tag-release.sh             # show help
-scripts/tag-release.sh --dry-run minor
-scripts/tag-release.sh patch       # or minor, major
+scripts/release.sh                  # show help
+scripts/release.sh --dry-run minor  # run the checks only
+scripts/release.sh patch            # or minor, major
 ```
 
 The script derives the next version from the highest stable tag on `origin`,
@@ -355,12 +355,12 @@ download links and `release_url` remain valid.
 Locally installed development builds without an embedded tag report the Go module
 version from the build information, if available (with a dirty marker where
 applicable), otherwise `dev`. Versioned release builds report the embedded tag.
-`release.sh` does not create a tag and publishes nothing when called locally; only
+`ci-build-release.sh` does not create a tag and publishes nothing when called locally; only
 the release workflow publishes.
 
 ## Rebuilding a release
 
-`release.sh` creates deterministic archives:
+`ci-build-release.sh` creates deterministic archives:
 
 - Timestamps in the archive are the commit time (`git log -1 --format=%ct`) or a
   given `SOURCE_DATE_EPOCH`. Without a Git checkout and without
@@ -371,13 +371,14 @@ the release workflow publishes.
 - `GOAMD64=v1`, `GOARM64=v8.0` and an empty `GOFLAGS` are fixed, so that your own
   environment does not change the machine code.
 
-This allows a published release to be verified independently:
+This allows a published release to be verified independently. Up to v0.7.1, the
+build script in the tag is still called `scripts/release.sh`:
 
 ```sh
 git clone https://github.com/borsTiHD/ssh-aliases.git ssha-rebuild && cd ssha-rebuild
 git checkout vX.Y.Z
 go version    # must match the Go version of the release build (.tool-versions)
-SSHA_UPDATE_URL='https://borstihd.github.io/ssh-aliases/version.json' bash scripts/release.sh vX.Y.Z
+SSHA_UPDATE_URL='https://borstihd.github.io/ssh-aliases/version.json' bash scripts/ci-build-release.sh vX.Y.Z
 curl -fLO https://github.com/borsTiHD/ssh-aliases/releases/download/vX.Y.Z/ssha_vX.Y.Z_SHA256SUMS
 diff dist/ssha_vX.Y.Z_SHA256SUMS ssha_vX.Y.Z_SHA256SUMS
 ```

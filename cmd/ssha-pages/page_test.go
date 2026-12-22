@@ -89,7 +89,7 @@ func TestDownloadCommandsRequirePublicHTTPSURL(t *testing.T) {
 }
 
 // unsafePagesURLs contain characters with shell meaning in the generated
-// download commands; scripts/release.sh must reject the same values.
+// download commands; scripts/ci-build-release.sh must reject the same values.
 var unsafePagesURLs = []string{
 	"https://pages.example/$(id)/version.json",
 	"https://pages.example/${HOME}/version.json",
@@ -138,19 +138,19 @@ func TestDownloadCommandsRejectShellMetacharacters(t *testing.T) {
 }
 
 func TestReleaseScriptUsesPagesURLPattern(t *testing.T) {
-	script, err := os.ReadFile("../../scripts/release.sh")
+	script, err := os.ReadFile("../../scripts/ci-build-release.sh")
 	if err != nil {
 		t.Fatal(err)
 	}
 	match := regexp.MustCompile(`(?m)^safe_url='([^']*)'$`).FindSubmatch(script)
 	if match == nil || string(match[1]) != safePagesURL.String() {
-		t.Fatalf("scripts/release.sh safe_url must equal safePagesURL %q", safePagesURL)
+		t.Fatalf("scripts/ci-build-release.sh safe_url must equal safePagesURL %q", safePagesURL)
 	}
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("bash is unavailable")
 	}
 	for _, endpoint := range append(unsafePagesURLs, "http://pages.example/version.json") {
-		cmd := exec.Command("bash", "../../scripts/release.sh", "v1.0.0")
+		cmd := exec.Command("bash", "../../scripts/ci-build-release.sh", "v1.0.0")
 		cmd.Env = append(os.Environ(), "SSHA_UPDATE_URL="+endpoint, "PATH=")
 		out, err := cmd.CombinedOutput()
 		if err == nil || !strings.Contains(string(out), "SSHA_UPDATE_URL must be an HTTPS URL") {

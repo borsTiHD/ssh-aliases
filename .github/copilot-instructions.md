@@ -42,8 +42,8 @@ are skipped when Zsh is unavailable (CI installs it).
   pushes to `main` and pull requests. `.github/workflows/release.yml` reuses
   it for `v*` tags, creates the GitHub release with its assets, and builds
   and deploys GitHub Pages for stable tags; a manual run on `main` publishes
-  the Pages bootstrap. `scripts/release.sh` builds static amd64/arm64
-  archives and their SHA-256 sums; `scripts/tag-release.sh` checks `main` and
+  the Pages bootstrap. `scripts/ci-build-release.sh` builds static amd64/arm64
+  archives and their SHA-256 sums; `scripts/release.sh` checks `main` and
   pushes the next release tag. `cmd/ssha-pages/ci_test.go` enforces
   SHA-pinned actions, per-job permissions, and no `${{ }}` in `run` blocks.
 

@@ -21,7 +21,7 @@ var installerTemplate string
 
 // safePagesURL restricts the Pages URL to characters that are inert in the
 // generated shell commands, which embed it in single and double quotes.
-// scripts/release.sh applies the same pattern to SSHA_UPDATE_URL.
+// scripts/ci-build-release.sh applies the same pattern to SSHA_UPDATE_URL.
 var safePagesURL = regexp.MustCompile(`^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~%/-]*)?(\?[A-Za-z0-9._~%=-]*)?$`)
 
 func publicDownloadBase(manifestURL string) (string, error) {

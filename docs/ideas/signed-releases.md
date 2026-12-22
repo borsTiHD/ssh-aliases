@@ -45,7 +45,7 @@ installation.
 Outline for Artifact Attestations:
 
 1. The `build` job receives `id-token: write` and `attestations: write`. After
-   `release.sh`, it uses `actions/attest-build-provenance` to create an
+   `ci-build-release.sh`, it uses `actions/attest-build-provenance` to create an
    attestation for both archives and `ssha_<version>_SHA256SUMS`.
 2. The `release` job optionally attaches the Sigstore bundle as an additional
    asset, so that verification is also possible without the GitHub API.
