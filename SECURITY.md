@@ -1,32 +1,30 @@
-# Sicherheitsrichtlinie
+# Security policy
 
-## Unterstützte Versionen
+## Supported versions
 
-Sicherheitskorrekturen erscheinen ausschließlich im jeweils neuesten stabilen
-Release. Ältere Versionen und Prereleases erhalten keine Korrekturen.
-Aktualisiere bei einer Meldung zuerst auf die
-[neueste Version](https://borstihd.github.io/ssh-aliases/).
+Security fixes are only released in the latest stable release. Older versions
+and prereleases do not receive fixes. Before reporting an issue, update to the
+[latest version](https://borstihd.github.io/ssh-aliases/).
 
-## Schwachstelle melden
+## Reporting a vulnerability
 
-Bitte melde Schwachstellen **nicht** über öffentliche Issues, Pull Requests
-oder Diskussionen. Nutze stattdessen die private Meldung über GitHub:
+Please do **not** report vulnerabilities in public issues, pull requests or
+discussions. Use GitHub's private reporting instead:
 [Report a vulnerability](https://github.com/borsTiHD/ssh-aliases/security/advisories/new).
 
-Hilfreich sind:
+Helpful details include:
 
-- betroffene Version (`ssha --version`) und Plattform,
-- Beschreibung, Auswirkung und Voraussetzungen,
-- reproduzierbare Schritte oder ein Proof of Concept ohne echte Hosts,
-  Zugangsdaten oder personenbezogene Daten.
+- the affected version (`ssha --version`) and platform,
+- a description, the impact and any prerequisites,
+- reproducible steps or a proof of concept without real hosts, credentials or
+  personal data.
 
-Die Meldung wird vertraulich behandelt. Eine Korrektur wird zusammen mit
-einem Security Advisory veröffentlicht; auf Wunsch wirst du darin genannt.
+Reports are treated confidentially. A fix is published together with a security
+advisory, which credits you if you wish.
 
-## Abgrenzung
+## Scope
 
-Alias-Dateien sind bewusst vertrauenswürdiger Shell-Code und werden auf dem
-Zielsystem ausgeführt. Dass eigene Alias-Dateien beliebige Befehle ausführen
-können, ist daher keine Schwachstelle. Verbindung, Authentifizierung und
-Host-Key-Prüfung übernimmt OpenSSH; Schwachstellen darin bitte an das
-OpenSSH-Projekt melden.
+Alias files are deliberately trusted shell code and run on the target system.
+The ability of your own alias files to run arbitrary commands is therefore not
+a vulnerability. OpenSSH handles the connection, authentication and host-key
+checks; please report vulnerabilities in those areas to the OpenSSH project.

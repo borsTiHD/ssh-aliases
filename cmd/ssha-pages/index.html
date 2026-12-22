@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Deine Shell-Aliase auf jedem Server. ssha fuer Linux herunterladen und lokal einrichten.">
+  <meta name="description" content="Your shell aliases on your servers. Download ssha for Linux and set it up locally.">
   <meta name="color-scheme" content="light dark">
-  <title>ssha &mdash; Deine Aliase. Auf jedem Server.</title>
+  <title>ssha &mdash; Your aliases. On your servers.</title>
   <script>
     const THEME_STORAGE_KEY = "ssha-theme";
     (() => {
@@ -156,21 +156,21 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Zum Inhalt</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="ssha Startseite"><span class="brand-mark" aria-hidden="true">&gt;_</span>ssha</a>
+      <a class="brand" href="./" aria-label="ssha home"><span class="brand-mark" aria-hidden="true">&gt;_</span>ssha</a>
       <div class="header-actions">
-        <nav aria-label="Hauptnavigation">
+        <nav aria-label="Main navigation">
           <a href="#downloads">Downloads</a>
           {{if .Version}}<a href="#installation">Installation</a>{{end}}
-          {{if .Version}}<a href="docs/">Dokumentation (EN)</a>{{end}}
+          {{if .Version}}<a href="docs/">Documentation</a>{{end}}
         </nav>
-        <label class="theme-control" for="theme-select">Design
+        <label class="theme-control" for="theme-select">Theme
           <select id="theme-select" disabled>
             <option value="system">System</option>
-            <option value="light">Hell</option>
-            <option value="dark">Dunkel</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
           </select>
         </label>
       </div>
@@ -180,110 +180,110 @@
   <main class="wrap" id="main">
     <div class="hero">
       <div>
-        <p class="eyebrow">Kleines Tool. Vertraute Shell.</p>
-        <h1>Deine Aliase.<br><span>Auf jedem Server.</span></h1>
-        <p class="intro">Nimm deine Shell-Aliase einfach mit. <code>ssha</code> l&auml;dt lokale Alias-Dateien in deine Remote-Bash &mdash; OpenSSH k&uuml;mmert sich um die Verbindung.</p>
-        <a class="button" href="#downloads">{{if .Version}}F&uuml;r Linux herunterladen{{else}}Zum Release-Status{{end}}<span class="arrow" aria-hidden="true">&darr;</span></a>
+        <p class="eyebrow">Small tool. Familiar shell.</p>
+        <h1>Your aliases.<br><span>On your servers.</span></h1>
+        <p class="intro">Take your shell aliases with you. <code>ssha</code> loads local alias files into your remote Bash &mdash; OpenSSH handles the connection.</p>
+        <a class="button" href="#downloads">{{if .Version}}Download for Linux{{else}}See release status{{end}}<span class="arrow" aria-hidden="true">&darr;</span></a>
         <p class="hero-note">Linux &amp; WSL &nbsp;/&nbsp; amd64 &amp; arm64</p>
       </div>
-      <div class="terminal" aria-label="Beispiel: lokale Aliase in einer SSH-Verbindung verwenden">
+      <div class="terminal" aria-label="Example: using local aliases in an SSH session">
         <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-label">local &rarr; remote</span></div>
         <div class="terminal-body">
-          <div class="terminal-line comment"># Einmal lokal definieren</div>
+          <div class="terminal-line comment"># Define once, locally</div>
           <div class="terminal-line"><span class="prompt">$ </span>cat ~/.config/ssha/shared</div>
           <div class="terminal-line">alias ll='ls -la'</div>
-          <div class="terminal-line terminal-gap comment"># Auf dem Server weiterarbeiten</div>
+          <div class="terminal-line terminal-gap comment"># Keep working on the server</div>
           <div class="terminal-line"><span class="prompt">$ </span>ssha deploy@server</div>
           <div class="terminal-line"><span class="prompt">server $ </span>ll<span aria-hidden="true"> &#9612;</span></div>
         </div>
-        <div class="terminal-footer">Deine SSH-Konfiguration. Deine Aliase.</div>
+        <div class="terminal-footer">Your SSH configuration. Your aliases.</div>
       </div>
     </div>
     <div class="principles">
-      <div class="principle"><strong>SSH bleibt SSH.</strong><p>Agent, Schl&uuml;ssel und Host-Konfiguration bleiben bei OpenSSH.</p></div>
-      <div class="principle"><strong>Kein Remote-Install.</strong><p>Kein Binary und kein dauerhafter Lade-Hook auf dem Zielserver.</p></div>
-      <div class="principle"><strong>Du beh&auml;ltst die Kontrolle.</strong><p>Manuelle Installation. Update-Hinweise statt automatischer Updates.</p></div>
+      <div class="principle"><strong>SSH stays SSH.</strong><p>OpenSSH keeps handling your agent, keys and host configuration.</p></div>
+      <div class="principle"><strong>No remote installation.</strong><p>No binary and no permanent loading hook on the server.</p></div>
+      <div class="principle"><strong>You stay in control.</strong><p>Manual installation. Update notices instead of automatic updates.</p></div>
     </div>
     <section class="section" id="downloads" aria-labelledby="downloads-title">
       <div class="section-heading">
-        <div><h2 id="downloads-title">Bereit f&uuml;r deine n&auml;chste Session.</h2><p class="section-subtitle">Das neueste stabile Release. Direkt von dieser Seite.</p></div>
-        {{if .Version}}<span class="version"><span class="version-dot" aria-hidden="true"></span>{{.Version}} &middot; stabil</span>{{end}}
+        <div><h2 id="downloads-title">Ready for your next session.</h2><p class="section-subtitle">The latest stable release. Straight from this page.</p></div>
+        {{if .Version}}<span class="version"><span class="version-dot" aria-hidden="true"></span>{{.Version}} &middot; stable</span>{{end}}
       </div>
       {{if .Version}}
       <div class="downloads">
         <article class="download-card">
-          <span class="platform">Linux / x86-64</span><h3>amd64</h3><p>F&uuml;r die meisten Intel- und AMD-Rechner, Server und WSL-Systeme.</p>
-          <a class="button" href="downloads/{{.Files.AMD64}}" download>Linux amd64 herunterladen<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="platform">Linux / x86-64</span><h3>amd64</h3><p>For most Intel and AMD computers, servers and WSL systems.</p>
+          <a class="button" href="downloads/{{.Files.AMD64}}" download>Download Linux amd64<span class="arrow" aria-hidden="true">&darr;</span></a>
           <span class="filename">{{.Files.AMD64}}</span>
         </article>
         <article class="download-card">
-          <span class="platform">Linux / AArch64</span><h3>arm64</h3><p>F&uuml;r 64-Bit-ARM-Systeme, etwa ARM-Server und passende Single-Board-Rechner.</p>
-          <a class="button" href="downloads/{{.Files.ARM64}}" download>Linux arm64 herunterladen<span class="arrow" aria-hidden="true">&darr;</span></a>
+          <span class="platform">Linux / AArch64</span><h3>arm64</h3><p>For 64-bit ARM systems, such as ARM servers and compatible single-board computers.</p>
+          <a class="button" href="downloads/{{.Files.ARM64}}" download>Download Linux arm64<span class="arrow" aria-hidden="true">&darr;</span></a>
           <span class="filename">{{.Files.ARM64}}</span>
         </article>
       </div>
       <div class="download-meta">
-        <div class="metadata-links"><a href="downloads/{{.Files.Checksums}}" download>SHA-256-Pr&uuml;fsummen herunterladen</a><a href="{{.ReleaseURL}}">Release auf GitHub &nearr;</a></div>
-        <span>Statische Binaries &middot; .tar.gz &middot; kein Go erforderlich</span>
+        <div class="metadata-links"><a href="downloads/{{.Files.Checksums}}" download>Download SHA-256 checksums</a><a href="{{.ReleaseURL}}">Release on GitHub &nearr;</a></div>
+        <span>Static binaries &middot; .tar.gz &middot; no Go required</span>
       </div>
-      <p class="privacy-note">Die Downloads hier sind &ouml;ffentlich. macOS und natives Windows werden nicht unterst&uuml;tzt.</p>
+      <p class="privacy-note">These downloads are public. macOS and native Windows are not supported.</p>
       {{else}}
-      <div class="empty"><strong>Noch kein stabiles Release ver&ouml;ffentlicht.</strong><p>Die Seite ist eingerichtet. Sobald das erste stabile Release erfolgreich ver&ouml;ffentlicht wurde, findest du hier die gepr&uuml;ften Linux-Downloads und die passende Installationsanleitung.</p></div>
+      <div class="empty"><strong>No stable release published yet.</strong><p>This page is set up. Once the first stable release has been published, you will find the verified Linux downloads and matching installation instructions here.</p></div>
       {{end}}
     </section>
     {{if .Version}}
     <section class="section" id="installation" aria-labelledby="installation-title">
-      <h2 id="installation-title">Lokal einrichten. Dann verbinden.</h2>
-      <p class="section-subtitle">Kein <code>sudo</code>. Nur ein Binary in deinem Benutzerverzeichnis. W&auml;hle zwischen sichtbaren Einzelschritten und dem optionalen Installationsskript.</p>
+      <h2 id="installation-title">Set up locally. Then connect.</h2>
+      <p class="section-subtitle">No <code>sudo</code>. Just one binary in your home directory. Choose between visible individual steps and the optional install script.</p>
       <div class="install-layout">
         <ol class="steps">
-          <li><strong>Architektur ausw&auml;hlen</strong><p>Mit <code>uname -m</code> pr&uuml;fst du dein System: <code>x86_64</code> ist amd64, <code>aarch64</code> ist arm64. W&auml;hle die passende Anleitung im Codefeld.</p></li>
-          <li><strong>Herunterladen &amp; installieren</strong><p>Die Befehle laden mit <code>curl</code> das Archiv und die Pr&uuml;fsummen von dieser Seite. In einem eigenen Download-Verzeichnis ausf&uuml;hren. Nur nach erfolgreichem Download und Pr&uuml;fsummencheck wird installiert.</p></li>
-          <li><strong>PATH setzen &amp; loslegen</strong><p>Erg&auml;nze deinen Suchpfad wie unten gezeigt. Lege deine Aliase in <code>~/.config/ssha/shared</code> ab und starte mit <code>ssha dein-server</code>.</p></li>
+          <li><strong>Choose your architecture</strong><p>Check your system with <code>uname -m</code>: <code>x86_64</code> is amd64, <code>aarch64</code> is arm64. Select the matching instructions in the code panel.</p></li>
+          <li><strong>Download &amp; install</strong><p>The commands use <code>curl</code> to download the archive and checksums from this page. Run them in a separate download directory. Installation only proceeds after a successful download and checksum check.</p></li>
+          <li><strong>Set PATH &amp; get started</strong><p>Extend your search path as shown below. Put your aliases in <code>~/.config/ssha/shared</code> and start with <code>ssha your-server</code>.</p></li>
         </ol>
         <div class="code-panel">
           <div class="code-toolbar">
             <label class="arch-label" for="arch-select">Installation<select id="arch-select" disabled><option value="amd64">Linux amd64</option><option value="arm64">Linux arm64</option></select></label>
-            <button class="copy" id="copy-install" type="button" hidden>Befehle kopieren</button>
+            <button class="copy" id="copy-install" type="button" hidden>Copy commands</button>
           </div>
           <pre><code id="install-code">{{.Installation}}</code></pre>
-          <p class="copy-status" id="copy-status" role="status" aria-live="polite">In einem Download-Verzeichnis ausf&uuml;hren; curl muss installiert sein.</p>
-          <noscript><p class="copy-status">F&uuml;r arm64 im Code <code>ARCH=arm64</code> setzen.</p></noscript>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite">Run in a download directory; curl must be installed.</p>
+          <noscript><p class="copy-status">For arm64, set <code>ARCH=arm64</code> in the code.</p></noscript>
         </div>
       </div>
       <div class="code-panel">
         <div class="code-toolbar">
-          <h3>Optional: Installation per Einzeiler</h3>
-          <button class="copy" id="copy-quick-install" type="button" hidden>Einzeiler kopieren</button>
+          <h3>Optional: one-line installation</h3>
+          <button class="copy" id="copy-quick-install" type="button" hidden>Copy one-liner</button>
         </div>
-        <p class="copy-status">Leitet das Skript direkt mit <code>curl | sh</code> zur lokalen Ausf&uuml;hrung weiter, ohne eine Skriptdatei zu speichern. Ben&ouml;tigt Bash und curl; <a href="install.sh">install.sh vorher pr&uuml;fen</a>. Nur verwenden, wenn du dieser Seite vertraust: Das Skript ist ausf&uuml;hrbarer Code. Die SHA-256-Pr&uuml;fung kontrolliert das Archiv, nicht die Vertrauensw&uuml;rdigkeit des Skripts. Die ausf&uuml;hrlichen Befehle oben bleiben als Alternative verf&uuml;gbar.</p>
+        <p class="copy-status">Pipes the script straight into a local shell with <code>curl | sh</code>, without saving a script file. Requires Bash and curl; <a href="install.sh">review install.sh first</a>. Only use this if you trust this page: the script is executable code. The SHA-256 check verifies the archive, not the trustworthiness of the script. The detailed commands above remain available as an alternative.</p>
         <pre><code id="quick-install-code">{{.QuickInstallation}}</code></pre>
-        <p class="copy-status" id="quick-copy-status" role="status" aria-live="polite">Erkennt Linux amd64/arm64 automatisch, pr&uuml;ft die Archiv-Pr&uuml;fsumme und installiert nach ~/.local/bin. Tempor&auml;re Downloads werden entfernt; Shell-Konfigurationen bleiben unver&auml;ndert.</p>
+        <p class="copy-status" id="quick-copy-status" role="status" aria-live="polite">Detects Linux amd64/arm64 automatically, verifies the archive checksum and installs to ~/.local/bin. Temporary downloads are removed; shell configuration is not changed.</p>
       </div>
       <div class="setup">
         <article class="setup-card">
-          <h3>1. Binary im PATH verf&uuml;gbar machen</h3>
-          <p>In der aktuellen Shell ausf&uuml;hren. F&uuml;r neue Shells die erste Zeile einmalig in <code>~/.bashrc</code> oder <code>~/.zshrc</code> erg&auml;nzen, vor dem optionalen <code>eval</code>-Aufruf. Steht dieser in einer separaten Datei wie <code>~/.zsh_config</code>, muss die PATH-Erweiterung vor dem <code>source</code> dieser Datei stehen.</p>
+          <h3>1. Make the binary available in PATH</h3>
+          <p>Run this in your current shell. For new shells, add the first line once to <code>~/.bashrc</code> or <code>~/.zshrc</code>, before the optional <code>eval</code> call. If that call is in a separate file such as <code>~/.zsh_config</code>, set PATH before the line that runs <code>source</code> on that file.</p>
           <pre><code>export PATH="$HOME/.local/bin:$PATH"
 ssha --version
-ssha dein-server</code></pre>
+ssha your-server</code></pre>
         </article>
         <article class="setup-card">
-          <h3>2. Optional: Aliase auch lokal laden</h3>
-          <p>Nur bei Bedarf in die passende Shell-Konfiguration aufnehmen. F&uuml;r SSH-Verbindungen ist dieser Hook nicht erforderlich.</p>
+          <h3>2. Optional: load aliases locally too</h3>
+          <p>Add this to the matching shell configuration only if you need it. SSH connections do not require this hook.</p>
           <pre><code># ~/.zshrc
 eval "$(ssha init zsh)"
 
-# Alternativ in ~/.bashrc
+# Or in ~/.bashrc
 eval "$(ssha init bash)"</code></pre>
         </article>
       </div>
-      <p class="privacy-note">Alias-Dateien sind ausf&uuml;hrbarer Shell-Code: verwende nur vertrauensw&uuml;rdige Inhalte. Updates installierst du mit demselben Ablauf; pers&ouml;nliche Alias- und SSH-Dateien bleiben bestehen.</p>
+      <p class="privacy-note">Alias files are executable shell code: only use content you trust. Install updates by repeating these steps; your personal alias and SSH files are kept.</p>
     </section>
     {{end}}
   </main>
   <footer>
-    <div class="wrap footer-inner"><span><strong>ssha</strong> &nbsp; Weniger Tippen. &Uuml;berall zu Hause.</span>{{if .Version}}<a href="version.json">Versionsinformationen &middot; JSON</a>{{else}}<span>GitHub Pages &middot; wartet auf das erste stabile Release</span>{{end}}</div>
+    <div class="wrap footer-inner"><span><strong>ssha</strong> &nbsp; Less typing. At home everywhere.</span>{{if .Version}}<a href="version.json">Version information &middot; JSON</a>{{else}}<span>GitHub Pages &middot; waiting for the first stable release</span>{{end}}</div>
   </footer>
   <script>
     (() => {
@@ -308,7 +308,7 @@ eval "$(ssha init bash)"</code></pre>
           feedback.textContent = "";
         } catch (error) {
           console.warn("ssha: saving theme preference failed", error);
-          feedback.textContent = "Die Design-Auswahl gilt fuer diese Seite, konnte aber nicht gespeichert werden.";
+          feedback.textContent = "The theme applies to this page but could not be saved.";
           feedback.hidden = false;
         }
       });
@@ -326,7 +326,7 @@ eval "$(ssha init bash)"</code></pre>
       copy.hidden = false;
       const selectArchitecture = () => {
         code.textContent = original.replace("ARCH=amd64", "ARCH=" + architecture.value);
-        status.textContent = "Installation fuer Linux " + architecture.value + " ausgewaehlt.";
+        status.textContent = "Installation for Linux " + architecture.value + " selected.";
       };
       architecture.addEventListener("change", selectArchitecture);
       selectArchitecture();
@@ -336,10 +336,10 @@ eval "$(ssha init bash)"</code></pre>
             throw new Error("Clipboard API unavailable");
           }
           await navigator.clipboard.writeText(code.textContent);
-          status.textContent = "Befehle kopiert. Im Download-Verzeichnis ausfuehren.";
+          status.textContent = "Commands copied. Run them in the download directory.";
         } catch (error) {
           console.error("ssha: copying installation commands failed", error);
-          status.textContent = "Kopieren nicht moeglich. Bitte die Befehle im Codefeld manuell markieren und kopieren.";
+          status.textContent = "Copying failed. Select and copy the commands in the code panel manually.";
         }
       });
       const quickCopy = document.getElementById("copy-quick-install");
@@ -352,10 +352,10 @@ eval "$(ssha init bash)"</code></pre>
             throw new Error("Clipboard API unavailable");
           }
           await navigator.clipboard.writeText(quickCode.textContent);
-          quickStatus.textContent = "Einzeiler kopiert. Fuehrt das heruntergeladene Skript lokal aus.";
+          quickStatus.textContent = "One-liner copied. It runs the downloaded script locally.";
         } catch (error) {
           console.error("ssha: copying installer command failed", error);
-          quickStatus.textContent = "Kopieren nicht moeglich. Bitte den Einzeiler manuell markieren und kopieren.";
+          quickStatus.textContent = "Copying failed. Select and copy the one-liner manually.";
         }
       });
     })();

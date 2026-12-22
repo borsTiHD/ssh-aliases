@@ -81,7 +81,7 @@ jobs:
             prerelease=(--prerelease)
           fi
           gh release create "$TAG" --verify-tag --title "ssha $TAG" \
-            --notes "Statische Linux-Binaries für amd64 und arm64 mit SHA-256-Prüfsummen." \
+            --notes "Static Linux binaries for amd64 and arm64 with SHA-256 checksums." \
             "${prerelease[@]}" \
             "dist/ssha_${TAG}_linux_amd64.tar.gz" \
             "dist/ssha_${TAG}_linux_arm64.tar.gz" \

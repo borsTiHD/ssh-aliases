@@ -1,82 +1,78 @@
-# Signierte Releases: Leitidee
+# Signed releases: concept
 
-## Ausgangspunkt
+## Background
 
-Release-Archive und `SHA256SUMS` entstehen im selben Workflow-Job (`build`)
-und liegen an denselben Orten: als Assets des GitHub-Release und danach auf
-GitHub Pages (siehe [Entwicklung und Releases](../development-releases.md)).
-Die Prüfsummen erkennen Übertragungsfehler, aber keine Manipulation: Wer
-Release-Assets oder Pages ersetzen kann, kann auch die Prüfsummen ersetzen.
+Release archives and `SHA256SUMS` are created in the same workflow job (`build`)
+and are stored in the same places: as GitHub release assets and then on GitHub
+Pages (see [Development and releases](../development-releases.md)).
+The checksums detect transfer errors but not tampering: anyone who can replace
+release assets or Pages can also replace the checksums.
 
-- Der Job `release` prüft die Archive vor dem Upload gegen `SHA256SUMS` aus
-  demselben Build.
-- `ssha-pages` prüft die Archive gegen `SHA256SUMS` aus demselben Release.
-- Unveränderliche Releases (Release Immutability) verhindern das
-  nachträgliche Ersetzen von Assets, belegen aber nicht, aus welchem Workflow
-  und Commit sie stammen.
-- Die Schnellinstallation (`curl … | sh`) vertraut der Pages-Domain
-  vollständig.
+- The `release` job checks the archives against `SHA256SUMS` from the same build
+  before uploading them.
+- `ssha-pages` checks the archives against `SHA256SUMS` from the same release.
+- Release immutability prevents assets from being replaced later, but does not
+  prove which workflow and commit they came from.
+- The quick installation (`curl … | sh`) fully trusts the Pages domain.
 
-Seit die Release-Archive reproduzierbar sind, lässt sich ein Release
-unabhängig prüfen: Tag auschecken, mit derselben Go-Version und
-`SSHA_UPDATE_URL` nachbauen und die Prüfsummen vergleichen (siehe
-[Release nachbauen](../development-releases.md#release-nachbauen)). Das
-braucht aber eine Go-Toolchain und ist für normale Benutzer keine
-praktikable Installationsprüfung.
+Since the release archives are reproducible, a release can be verified
+independently: check out the tag, rebuild it with the same Go version and
+`SSHA_UPDATE_URL`, and compare the checksums (see
+[Rebuilding a release](../development-releases.md#rebuilding-a-release)).
+However, this requires a Go toolchain and is not a practical installation check
+for ordinary users.
 
-## Wann neu bewerten?
+## When to reconsider
 
-- Die Nutzerzahl wächst, oder `ssha` wird in Umgebungen mit Vorgaben zur
-  Software-Herkunft eingesetzt.
-- Sicherheitsvorgaben verlangen einen Herkunftsnachweis für eingesetzte
-  Werkzeuge.
-- Die schnelle Prüfung mit `gh attestation verify` soll Teil der
-  Installationsanleitung werden.
+- The number of users grows, or `ssha` is used in environments with software
+  provenance requirements.
+- Security policies require proof of origin for the tools in use.
+- A quick check with `gh attestation verify` should become part of the
+  installation instructions.
 
-## Mögliche Richtung
+## Possible direction
 
-Ziel wäre, dass die Herkunft eines Releases kryptografisch nachweisbar ist,
-`ssha-pages` nur verifizierte Releases veröffentlicht und Benutzer die
-Herkunft bei der Installation prüfen können.
+The goal would be cryptographically verifiable release provenance: `ssha-pages`
+publishes only verified releases, and users can check the origin during
+installation.
 
-| Option | Vorteile | Nachteile |
+| Option | Advantages | Disadvantages |
 |---|---|---|
-| **GitHub Artifact Attestations** (`actions/attest-build-provenance`, SLSA-Provenance über GitHub-OIDC) | Kein Schlüsselmanagement; Identität = Repository, Workflow und Ref; Prüfung mit `gh attestation verify` | Prüfung benötigt `gh` oder einen Sigstore-Client; Einträge im öffentlichen Sigstore-Transparenzlog |
-| **cosign keyless** (Sigstore, GitHub-OIDC) | Kein Schlüsselmanagement; eigenständige `.sig`/`.bundle`-Dateien neben den Assets | Zusätzliches Werkzeug beim Prüfen; Transparenzlog ist öffentlich |
-| **cosign/minisign mit Schlüssel** in einem Environment-Secret | Prüfung offline mit eingebettetem öffentlichem Schlüssel | Schlüsselrotation, Schutz des Secrets, Verteilung des öffentlichen Schlüssels |
+| **GitHub Artifact Attestations** (`actions/attest-build-provenance`, SLSA provenance via GitHub OIDC) | No key management; identity = repository, workflow and ref; verification with `gh attestation verify` | Verification needs `gh` or a Sigstore client; entries in the public Sigstore transparency log |
+| **cosign keyless** (Sigstore, GitHub OIDC) | No key management; standalone `.sig`/`.bundle` files next to the assets | Additional tool for verification; the transparency log is public |
+| **cosign/minisign with a key** in an environment secret | Offline verification with an embedded public key | Key rotation, protecting the secret, distributing the public key |
 
-Skizze für Artifact Attestations:
+Outline for Artifact Attestations:
 
-1. Der Job `build` erhält `id-token: write` und `attestations: write` und
-   erzeugt nach `release.sh` mit `actions/attest-build-provenance` eine
-   Attestierung für beide Archive und `ssha_<version>_SHA256SUMS`.
-2. Der Job `release` hängt das Sigstore-Bundle optional zusätzlich als Asset
-   an, damit eine Prüfung auch ohne GitHub-API möglich ist.
-3. `ssha-pages` prüft vor der Veröffentlichung, ob die Attestierung zu
-   Repository, Workflow `release.yml` und Tag passt (etwa über
+1. The `build` job receives `id-token: write` and `attestations: write`. After
+   `release.sh`, it uses `actions/attest-build-provenance` to create an
+   attestation for both archives and `ssha_<version>_SHA256SUMS`.
+2. The `release` job optionally attaches the Sigstore bundle as an additional
+   asset, so that verification is also possible without the GitHub API.
+3. Before publishing, `ssha-pages` checks that the attestation matches the
+   repository, the `release.yml` workflow and the tag (for example with
    `gh attestation verify --repo borsTiHD/ssh-aliases --signer-workflow …`).
-   Fehlt sie oder ist sie ungültig, schlägt der Pages-Job fehl.
-4. Download-Seite und Installationsanleitung zeigen den Prüfbefehl, wenn
-   `gh` lokal vorhanden ist.
+   If it is missing or invalid, the Pages job fails.
+4. The download page and installation instructions show the verification command
+   for users who have `gh` installed.
 
-## Offene Fragen
+## Open questions
 
-- Reicht `gh attestation verify` als Prüfweg, oder sollen eigenständige
-  Signaturdateien auch ohne `gh` prüfbar sein?
-- Wer verwaltet und rotiert einen Schlüssel, und wie läuft der Wechsel bei
-  einer Kompromittierung?
-- Wie werden ältere, unsignierte Releases behandelt: ab einer Mindestversion
-  nicht mehr veröffentlichen oder ausdrücklich als unsigniert kennzeichnen?
-- Soll die Schnellinstallation die Signatur verpflichtend prüfen, obwohl dafür
-  ein zusätzliches Werkzeug nötig ist?
+- Is `gh attestation verify` sufficient, or should standalone signature files
+  also be verifiable without `gh`?
+- Who manages and rotates a key, and how is it replaced after a compromise?
+- How are older, unsigned releases handled: no longer published below a minimum
+  version, or explicitly marked as unsigned?
+- Should the quick installation require signature verification, even though this
+  needs an additional tool?
 
-## Abnahmekriterien für eine spätere Umsetzung
+## Acceptance criteria for a future implementation
 
-- Jedes neue stabile Release hat eine überprüfbare Signatur.
-- `ssha-pages` veröffentlicht nur Releases mit gültiger Signatur.
-- Tests in `internal/update` decken gültige, fehlende, falsche und zu große
-  Signaturen sowie manipulierte `SHA256SUMS` mit alter Signatur ab.
-- Ein Release-Lauf mit Prerelease-Tag erzeugt eine gültige Attestierung bzw. Signatur.
-- Benutzer finden in der [Installationsanleitung](../website/installation.md) eine
-  Anleitung zur Signaturprüfung; Schlüssel- bzw. Identitätsverwaltung ist in
-  [Entwicklung und Releases](../development-releases.md) dokumentiert.
+- Every new stable release has a verifiable signature.
+- `ssha-pages` publishes only releases with a valid signature.
+- Tests in `internal/update` cover valid, missing, incorrect and oversized
+  signatures, as well as tampered `SHA256SUMS` with an old signature.
+- A release run with a prerelease tag creates a valid attestation or signature.
+- Users find signature verification instructions in the
+  [installation guide](../website/installation.md); key or identity management
+  is documented in [Development and releases](../development-releases.md).

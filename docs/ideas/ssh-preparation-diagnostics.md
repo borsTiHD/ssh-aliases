@@ -1,115 +1,114 @@
-# SSH-Diagnosen der Vorbereitung bündeln
+# Grouping SSH diagnostics from preparation
 
 ## Status
 
-Unverbindlicher Ideenplan für eine spätere Umsetzung. Der bestehende
-Verbindungsablauf und die direkte Ausgabe bleiben vorerst unverändert.
+Non-binding idea for a future implementation. The existing connection lifecycle
+and direct output remain unchanged for now.
 
-## Ausgangspunkt
+## Background
 
-`ssha` startet SSH für den Alias-Upload und danach für die interaktive
-Remote-Sitzung. Ein konfigurierter Proxy kann zusätzliche SSH-Prozesse starten.
-Dadurch können gleiche Warnungen mehrfach erscheinen, beispielsweise die
-Post-Quanten-Warnung neuerer OpenSSH-Clients. Diese stammt vom Client und
-betrifft den ausgehandelten Schlüsselaustausch, nicht die OpenSSL-Version
-allein oder eine vom Server ausgegebene MOTD.
+`ssha` starts SSH for the alias upload and then again for the interactive remote
+session. A configured proxy can start additional SSH processes. The same
+warnings can therefore appear several times, for example the post-quantum
+warning of newer OpenSSH clients. That warning comes from the client and
+concerns the negotiated key exchange, not just the OpenSSL version or a MOTD
+printed by the server.
 
-Der Upload verwendet bereits `LogLevel=ERROR`; dadurch unterdrückte Meldungen
-lassen sich nachträglich nicht sammeln. Ein Proxy-Prozess übernimmt die
-Optionen des äußeren SSH-Aufrufs nicht automatisch. Die konkrete Anzahl und
-Herkunft der Meldungen hängt deshalb von der SSH-/Proxy-Konfiguration ab.
-Siehe [Verbindungsablauf](../website/connection.md).
+The upload already uses `LogLevel=ERROR`; messages suppressed by it cannot be
+collected afterwards. A proxy process does not automatically inherit the options
+of the outer SSH call. The exact number and origin of messages therefore depend
+on the SSH/proxy configuration.
+See [Connection lifecycle](../website/connection.md).
 
-## Ziel
+## Goal
 
-Diagnosen technischer Hilfsverbindungen übersichtlicher darstellen, ohne
-Warnungen dauerhaft abzuschalten oder Authentifizierungsabläufe zu stören.
-Die Aufbereitung soll möglichst unabhängig von konkreten OpenSSH-Warntexten
-sein. Identische Meldungen könnten mit Wiederholungsanzahl gebündelt werden,
-bevor `ssha` die interaktive Verbindung startet.
+Present diagnostics from technical helper connections more clearly, without
+permanently disabling warnings or disrupting authentication. The presentation
+should depend as little as possible on specific OpenSSH warning texts.
+Identical messages could be grouped with a repetition count before `ssha` starts
+the interactive connection.
 
-## Mögliche Ansätze
+## Possible approaches
 
-1. **Direkte Ausgabe mit klarer Phasentrennung:** Bestehende Statuszeilen bei
-   Bedarf verständlicher gestalten. Das ist der risikoärmste Ansatz, reduziert
-   aber keine Wiederholungen.
-2. **Optional gepufferte Vorbereitung:** Diagnoseausgaben des Upload-Prozesses
-   im Speicher sammeln und nach dessen Ende, vor der interaktiven Verbindung,
-   als Vorbereitungsdiagnosen ausgeben. Bei Fehlern erscheinen die Diagnosen
-   vor der abschließenden Fehlermeldung. Wiederholungen nur dann zusammenfassen,
-   wenn eine verlässliche Einheit dafür festgelegt werden kann.
+1. **Direct output with clearly separated phases:** Make the existing status
+   lines easier to understand where needed. This is the lowest-risk approach but
+   does not reduce repetitions.
+2. **Optionally buffered preparation:** Collect diagnostics from the upload
+   process in memory and print them as preparation diagnostics after it ends,
+   before the interactive connection. On failure, the diagnostics appear before
+   the final error message. Only group repetitions if a reliable unit can be
+   defined for them.
 
-Beispiel für einen möglichen gebündelten Modus:
+Example of a possible grouped mode:
 
 ```text
-ssha: SSH-Diagnosen der Vorbereitung:
-<unveränderter Meldungsblock>
-ssha: Identische Meldung insgesamt 2-mal empfangen.
+ssha: SSH diagnostics from preparation:
+<unchanged message block>
+ssha: Identical message received 2 times in total.
 ssha: [3/3] Opening interactive SSH session...
 ```
 
-Die interaktive Verbindung bleibt bei beiden Ansätzen ungefiltert. Sie kann
-erneut dieselbe Warnung ausgeben. Eine Garantie „nur einmal pro ssha-Aufruf“
-gehört deshalb nicht zu diesem begrenzten Vorschlag.
+Both approaches leave the interactive connection unfiltered. It can print the
+same warning again. A guarantee of "only once per ssha call" is therefore not
+part of this limited proposal.
 
-## Grenzen und Risiken
+## Limits and risks
 
-- stderr enthält keine strukturierten Warnungsobjekte. Zeilengrenzen liefern
-  keine verlässlichen Grenzen mehrzeiliger Meldungen; zeilenweises Entfernen
-  kann Texte verfälschen. Proxy-Ausgaben können sich außerdem vermischen.
-- Identischer Text kann unterschiedliche Verbindungen betreffen. Eine
-  Wiederholungsanzahl bewahrt diesen Hinweis, ersetzt aber keine Zuordnung
-  zu Jump-Host oder Zielserver. Keine Host-Zuordnung aus dem Text erraten.
-- stderr kann MFA-Anweisungen und andere zeitkritische Hinweise enthalten.
-  Puffern kann notwendige Informationen verstecken, während der Prozess
-  auf Eingaben wartet. Auch Rückfragen ohne abschließenden Zeilenumbruch
-  müssen berücksichtigt werden.
-- Normales OpenSSH kann Passwort-, Key-Passphrase- und Keyboard-Interactive-
-  Abfragen bereits heute über das lokale Terminal abwickeln, obwohl stdin
-  beim Upload Alias-Daten transportiert. `-T` deaktiviert nur das entfernte
-  Pseudo-Terminal. Das garantiert jedoch nichts für beliebige Proxy-Programme,
-  die eigene Ein-/Ausgabewege oder stdin für Benutzereingaben verwenden.
-- Direkt über das Terminal ausgegebene Hinweise werden durch einen
-  stderr-Sammler nicht automatisch erfasst. Eine vollständige Sammlung aller
-  beteiligten Programme ist damit nicht garantiert.
+- stderr does not contain structured warning objects. Line breaks do not
+  reliably delimit multiline messages; removing individual lines can distort
+  text. Proxy output can also be interleaved.
+- Identical text can refer to different connections. A repetition count
+  preserves that hint but does not attribute it to a jump host or target server.
+  Do not guess the host from the text.
+- stderr can contain MFA instructions and other time-critical information.
+  Buffering can hide necessary information while the process waits for input.
+  Prompts without a trailing newline must also be considered.
+- Ordinary OpenSSH can already handle password, key passphrase and
+  keyboard-interactive prompts through the local terminal, even though stdin
+  carries alias data during the upload. `-T` only disables the remote
+  pseudo-terminal. However, this guarantees nothing for arbitrary proxy programs
+  that use their own input/output channels or stdin for user input.
+- A stderr collector does not automatically capture messages written directly to
+  the terminal. It therefore cannot guarantee complete collection from all
+  programs involved.
 
-## Vorgehen vor einer Umsetzung
+## Steps before an implementation
 
-1. Ausgabewege mit direktem SSH, ProxyJump und eigenem ProxyCommand untersuchen.
-   Dabei Passwort, Key-Passphrase, MFA und Host-Key-Bestätigung einbeziehen.
-2. Mit einem kleinen Prototyp prüfen, ob eine generische Pufferung bei den
-   unterstützten Authentifizierungswegen überhaupt sicher bedienbar bleibt.
-   Ohne diesen Nachweis direkte Ausgabe beibehalten; keine heuristische
-   Erkennung sicherheitsrelevanter Rückfragen als vermeintliche Garantie.
-3. Meldungseinheit und Vergleichsregel festlegen. Text nicht normalisieren,
-   um unterschiedliche Diagnosen künstlich gleichzumachen. Im Zweifel
-   unverändert ausgeben statt deduplizieren.
-4. Festlegen, ob der Nutzen einen explizit aktivierbaren Puffermodus
-   rechtfertigt. Keine neuen Schalter oder Konfigurationsformate vorab zusagen.
-5. Entscheiden, ob `LogLevel=ERROR` für diesen Modus beibehalten wird.
-   Eine Änderung würde bisher unsichtbare Diagnosen und Banner sichtbar machen
-   und muss als bewusste Verhaltensänderung dokumentiert werden.
+1. Examine the output channels with direct SSH, ProxyJump and a custom
+   ProxyCommand. Include passwords, key passphrases, MFA and host-key
+   confirmation.
+2. Use a small prototype to check whether generic buffering remains safe to use
+   with the supported authentication methods at all. Without that evidence, keep
+   direct output; do not present heuristic detection of security-relevant
+   prompts as a guarantee.
+3. Define the message unit and comparison rule. Do not normalize text to make
+   different diagnostics artificially equal. When in doubt, print output
+   unchanged rather than deduplicating it.
+4. Decide whether the benefit justifies an explicitly enabled buffered mode. Do
+   not promise new flags or configuration formats in advance.
+5. Decide whether this mode keeps `LogLevel=ERROR`. A change would reveal
+   diagnostics and banners that were previously hidden and must be documented as
+   a deliberate behavior change.
 
-## Abnahmekriterien für eine spätere Umsetzung
+## Acceptance criteria for a future implementation
 
-- Der Standardmodus bleibt unverändert; die interaktive Sitzung wird weder
-  gepuffert noch nach Warntexten gefiltert.
-- Tests mit Fake-SSH und kontrollierten Proxy-Prozessen prüfen Reihenfolge,
-  identische und unterschiedliche mehrzeilige Diagnosen, fragmentierte
-  Schreibvorgänge sowie Ausgabe ohne abschließenden Zeilenumbruch.
-- Unterdrückte Wiederholungen erhalten eine korrekte Anzahl. Nicht sicher
-  zuordenbare Ausgaben bleiben erhalten; stdout wird nicht als Diagnose
-  interpretiert oder dedupliziert.
-- Terminalgestützte Tests prüfen Passwort, MFA, Host-Key-Bestätigung und
-  Key-Passphrase. Ein Hinweis vor einer notwendigen Eingabe darf nicht bis
-  zum Prozessende unsichtbar bleiben. Nicht unterstützte Konstellationen
-  müssen ausdrücklich beschrieben werden.
-- Bei Upload-Fehler, Abbruch oder Signal gehen bereits gesammelte Diagnosen
-  nicht verloren. Exitstatus, Signalweitergabe und Remote-Cleanup bleiben
-  erhalten; es gibt keine zusätzlichen Verbindungsversuche.
-- Sammlung nur mit festem Speicherlimit und ohne persistente Diagnosedateien.
-  Bei Erreichen des Limits vollständig und sichtbar auf direkte Ausgabe
-  wechseln, ohne Daten zu verwerfen oder Ausgaben doppelt zu zählen.
-  Passwörter und MFA-Antworten werden nicht mitgeschnitten.
-- Die Verbindungsdokumentation erklärt Grenzen, Aktivierung und mögliche
-  Wiederholungen beim anschließenden interaktiven Verbindungsaufbau.
+- The default mode remains unchanged; the interactive session is neither
+  buffered nor filtered by warning text.
+- Tests with fake SSH and controlled proxy processes check ordering, identical
+  and different multiline diagnostics, fragmented writes, and output without a
+  trailing newline.
+- Suppressed repetitions have a correct count. Output that cannot be attributed
+  reliably is preserved; stdout is neither interpreted as diagnostics nor
+  deduplicated.
+- Terminal-based tests check passwords, MFA, host-key confirmation and key
+  passphrases. Information shown before required input must not stay hidden until
+  the process ends. Unsupported setups must be described explicitly.
+- Diagnostics already collected are not lost on upload failure, cancellation or
+  a signal. Exit status, signal forwarding and remote cleanup are preserved;
+  there are no additional connection attempts.
+- Collection uses a fixed memory limit and no persistent diagnostic files. When
+  the limit is reached, switch completely and visibly to direct output without
+  discarding data or counting output twice. Passwords and MFA responses are not
+  recorded.
+- The connection documentation explains limits, activation and possible
+  repetitions when the interactive connection is opened afterwards.

@@ -19,7 +19,7 @@ func TestDownloadPage(t *testing.T) {
 	}
 	html := page.String()
 	for _, text := range []string{
-		`<html lang="de">`, `name="viewport"`, `id="installation"`, `id="arch-select"`,
+		`<html lang="en">`, `name="viewport"`, `id="installation"`, `id="arch-select"`,
 		`id="copy-install"`, `aria-live="polite"`, `navigator.clipboard.writeText(code.textContent)`,
 		`id="quick-install-code"`, `id="copy-quick-install"`, `id="quick-copy-status"`,
 		`href="install.sh"`, `https://pages.example/ssha/install.sh?cache=`,
@@ -27,7 +27,7 @@ func TestDownloadPage(t *testing.T) {
 		`href="downloads/ssha_v1.10.0_linux_amd64.tar.gz" download`,
 		`href="downloads/ssha_v1.10.0_linux_arm64.tar.gz" download`,
 		`href="downloads/ssha_v1.10.0_SHA256SUMS" download`,
-		`href="https://github.com/owner/ssha/releases/tag/v1.10.0"`, `Release auf GitHub`,
+		`href="https://github.com/owner/ssha/releases/tag/v1.10.0"`, `Release on GitHub`,
 		`VERSION=v1.10.0`, `ARCH=amd64`, `sha256sum --ignore-missing`,
 		`DOWNLOAD_BASE=&#39;https://pages.example/ssha/downloads&#39;`,
 		`CACHE_BUST=$(date &#43;%s)`, `Cache-Control: no-cache`,
@@ -40,7 +40,7 @@ func TestDownloadPage(t *testing.T) {
 			t.Errorf("download page missing %q", text)
 		}
 	}
-	for _, text := range []string{`<script src=`, `<link rel="stylesheet"`, `#ZgotmplZ`, `Noch kein stabiles Release`, `GitLab`, `Anmeldung`} {
+	for _, text := range []string{`<script src=`, `<link rel="stylesheet"`, `#ZgotmplZ`, `No stable release published yet`, `GitLab`, `sign in`} {
 		if strings.Contains(html, text) {
 			t.Errorf("unexpected content: %q", text)
 		}
@@ -53,7 +53,7 @@ func TestUnreleasedPageHasNoBrokenDownloads(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := page.String()
-	if !strings.Contains(html, "Noch kein stabiles Release") {
+	if !strings.Contains(html, "No stable release published yet") {
 		t.Fatal("bootstrap page must explain the unreleased state")
 	}
 	for _, text := range []string{`href="downloads/`, `id="installation"`, `href="version.json"`, `id="copy-install"`, `href="install.sh"`, `id="quick-install-code"`} {

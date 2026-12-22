@@ -1,25 +1,24 @@
-# Mitwirken
+# Contributing
 
-Beiträge sind willkommen. Für größere Änderungen bitte zuerst ein Issue
-eröffnen, damit Ansatz und Umfang vorab geklärt werden können.
-Sicherheitslücken bitte nicht öffentlich melden, sondern wie in
-[SECURITY.md](SECURITY.md) beschrieben.
+Contributions are welcome. For larger changes, please open an issue first so
+that the approach and scope can be agreed in advance. Do not report security
+vulnerabilities publicly; follow [SECURITY.md](SECURITY.md) instead.
 
-## Entwicklungsumgebung
+## Development environment
 
-Benötigt werden Linux (einschließlich WSL), OpenSSH sowie Go und Bun in den
-Versionen aus [.tool-versions](.tool-versions). Bun ist nur für die
-Endnutzer-Doku unter [docs/website/](docs/website/) nötig. Zsh ist optional;
-fehlt es, werden nur die Zsh-spezifischen Tests übersprungen.
+You need Linux (including WSL), OpenSSH, and the Go and Bun versions from
+[.tool-versions](.tool-versions). Bun is only needed for the user documentation
+in [docs/website/](docs/website/). Zsh is optional; without it, only the
+Zsh-specific tests are skipped.
 
-Einen Überblick über Architektur und Konventionen geben die
-[Repository-Richtlinien](.github/copilot-instructions.md). Lokales Testen,
-Doku-Build und Release-Ablauf beschreibt
-[Entwicklung und Releases](docs/development-releases.md).
+The [repository guidelines](.github/copilot-instructions.md) give an overview
+of the architecture and conventions. Local testing, the documentation build and
+the release process are described in
+[Development and releases](docs/development-releases.md).
 
-## Prüfungen vor einem Pull Request
+## Checks before a pull request
 
-Dieselben Prüfungen laufen in der [CI](.github/workflows/ci.yml):
+The same checks run in [CI](.github/workflows/ci.yml):
 
 ```sh
 test -z "$(gofmt -l cmd internal)"
@@ -31,7 +30,7 @@ GOBIN="$install_dir" go install ./cmd/ssha
 "$install_dir/ssha" --version
 ```
 
-Bei Änderungen an der Doku oder an `scripts/` zusätzlich:
+For changes to the documentation or `scripts/`, also run:
 
 ```sh
 bun install --frozen-lockfile
@@ -39,19 +38,19 @@ bun run docs:test
 bun run docs:check
 ```
 
-Die Tests benötigen keinen echten SSH-Host. Neue Funktionen und
-Fehlerkorrekturen brauchen Tests im betroffenen Paket; nutze dafür die
-vorhandenen Hilfsmittel wie `t.TempDir`, Fake-Programme im `PATH` und
-`httptest`-Server.
+The tests do not need a real SSH host. New features and bug fixes need tests in
+the affected package; use the existing helpers such as `t.TempDir`, fake
+executables on `PATH` and `httptest` servers.
 
-## Commits und Pull Requests
+## Commits and pull requests
 
-- Commit-Nachrichten folgen [Conventional Commits](https://www.conventionalcommits.org/),
-  zum Beispiel `fix(update): reject foreign release URLs` oder
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/),
+  for example `fix(update): reject foreign release URLs` or
   `docs: describe the GitHub release setup`.
-- Ein Pull Request behandelt ein Thema. Verhaltensänderungen aktualisieren die
-  Nutzerdoku in `docs/website/` und bei Bedarf die Entwicklungsdoku in `docs/`.
-- GitHub Actions werden per vollständigem Commit-SHA mit Versionskommentar
-  gepinnt; `TestWorkflowActionsArePinned` prüft das.
-- Mit deinem Beitrag stimmst du zu, dass er unter der [MIT-Lizenz](LICENSE)
-  veröffentlicht wird.
+- A pull request covers one topic. Behavior changes update the user
+  documentation in `docs/website/` and, where needed, the development
+  documentation in `docs/`.
+- GitHub Actions are pinned by full commit SHA with a version comment;
+  `TestWorkflowActionsArePinned` checks this.
+- By contributing, you agree that your contribution is published under the
+  [MIT License](LICENSE).
